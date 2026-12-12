@@ -22,10 +22,17 @@ class TestGUIValidation(unittest.TestCase):
         self.warning_patcher = patch.object(
             self.window, "show_warning"
         )
+        self.error_patcher = patch.object(
+            self.window, "show_error"
+        )
+
         self.warning_patcher.start()
+        self.error_patcher.start()
+
 
     def tearDown(self):
         self.warning_patcher.stop()
+        self.error_patcher.stop()
         self.window.close()
 
     def fill_valid_machine(self):
@@ -124,7 +131,8 @@ class TestGUIValidation(unittest.TestCase):
         self.window.initial_state_input.setText("q0")
 
         self.assertFalse(self.window.validate_machine())
-        self.window.show_warning.assert_called_once()
+        self.window.show_error.assert_called_once()
+        self.window.show_warning.assert_not_called()
 
     def test_10_empty_transition_cell_rejected(self):
         self.window.states_input.setText("q0, q1")
@@ -142,7 +150,8 @@ class TestGUIValidation(unittest.TestCase):
             )
 
         self.assertFalse(self.window.validate_machine())
-        self.window.show_warning.assert_called_once()
+        self.window.show_error.assert_called_once()
+        self.window.show_warning.assert_not_called()
 
 
 if __name__ == "__main__":
