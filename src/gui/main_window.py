@@ -1,3 +1,4 @@
+
 import json
 
 from PySide6.QtWidgets import (
@@ -23,20 +24,20 @@ from PySide6.QtWidgets import (
 
 
 class MainWindow(QMainWindow):
+    """Main GUI for defining and managing a Mealy Machine."""
 
     REQUIRED_KEYS = {
         "states",
         "input_alphabet",
         "output_alphabet",
-        "initial_state",
+        "start_state",
         "transitions",
-        "input_string",
     }
 
     TRANSITION_KEYS = (
-        "current_state",
+        "from",
         "input",
-        "next_state",
+        "to",
         "output",
     )
 
@@ -154,7 +155,7 @@ class MainWindow(QMainWindow):
             self.output_alphabet_input,
         )
         machine_layout.addRow(
-            "Initial State (q₀)",
+            "Start State (q₀)",
             self.initial_state_input,
         )
 
@@ -169,9 +170,9 @@ class MainWindow(QMainWindow):
 
         self.transition_table = QTableWidget(0, 4)
         self.transition_table.setHorizontalHeaderLabels([
-            "Current State",
+            "From",
             "Input",
-            "Next State",
+            "To",
             "Output",
         ])
 
@@ -359,6 +360,13 @@ class MainWindow(QMainWindow):
         ]
 
     def get_machine_data(self):
+        """
+        Return machine definition using the shared JSON schema.
+
+        input_string is intentionally excluded because it belongs
+        to simulation input, not machine definition.
+        """
+
         transitions = []
 
         for row in range(self.transition_table.rowCount()):
@@ -371,9 +379,9 @@ class MainWindow(QMainWindow):
                 )
 
             transitions.append({
-                "current_state": values[0],
+                "from": values[0],
                 "input": values[1],
-                "next_state": values[2],
+                "to": values[2],
                 "output": values[3],
             })
 
@@ -387,26 +395,31 @@ class MainWindow(QMainWindow):
             "output_alphabet": self.parse_symbols(
                 self.output_alphabet_input.text()
             ),
-            "initial_state": self.initial_state_input.text().strip(),
+            "start_state": self.initial_state_input.text().strip(),
             "transitions": transitions,
-            "input_string": self.input_string.text().strip(),
         }
 
     # ==================================================
-    # BASIC MACHINE VALIDATION
+    # BASIC GUI VALIDATION
     # ==================================================
 
     def validate_machine(self):
+        """
+        Perform basic GUI checks only.
+
+        Formal machine validation is the responsibility of TV3.
+        """
+
         data = self.get_machine_data()
 
-        # Required fields
         required_fields = [
             ("States (Q)", data["states"]),
             ("Input Alphabet (Σ)", data["input_alphabet"]),
             ("Output Alphabet (Γ)", data["output_alphabet"]),
-            ("Initial State", data["initial_state"]),
+            ("Start State (q₀)", data["start_state"]),
         ]
 
+        # Check required fields
         for field_name, value in required_fields:
             if not value:
                 self.set_status("Validation Error")
@@ -414,114 +427,18 @@ class MainWindow(QMainWindow):
                     "Validation Error",
                     f"{field_name} cannot be empty.",
                 )
-                return
+                return False
 
-        # Duplicate symbols
-        symbol_fields = [
-            ("States (Q)", data["states"]),
-            ("Input Alphabet (Σ)", data["input_alphabet"]),
-            ("Output Alphabet (Γ)", data["output_alphabet"]),
-        ]
-
-        for field_name, symbols in symbol_fields:
-            if len(symbols) != len(set(symbols)):
+        # Check that every existing transition row is complete.
+        # Do not perform formal transition validation here.
+        for row, transition in enumerate(data["transitions"], start=1):
+            if not all(transition[key] for key in self.TRANSITION_KEYS):
                 self.set_status("Validation Error")
                 self.show_warning(
                     "Validation Error",
-                    f"{field_name} contains duplicate symbols.",
+                    f"Transition row {row} has an empty field.",
                 )
-                return
-
-        states = set(data["states"])
-        input_alphabet = set(data["input_alphabet"])
-        output_alphabet = set(data["output_alphabet"])
-
-        # Initial state must belong to Q
-        if data["initial_state"] not in states:
-            self.set_status("Validation Error")
-            self.show_warning(
-                "Validation Error",
-                "Initial State must be a member of States (Q).",
-            )
-            return
-
-        # At least one transition
-        if not data["transitions"]:
-            self.set_status("Validation Error")
-            self.show_warning(
-                "Validation Error",
-                "Transition table must contain at least one row.",
-            )
-            return
-
-        # Validate transition rows
-        seen_pairs = set()
-
-        for index, transition in enumerate(data["transitions"]):
-            row_number = index + 1
-
-            if not all(transition.values()):
-                self.set_status("Validation Error")
-                self.show_warning(
-                    "Validation Error",
-                    f"Transition row {row_number} has an empty field.",
-                )
-                return
-
-            current_state = transition["current_state"]
-            input_symbol = transition["input"]
-            next_state = transition["next_state"]
-            output_symbol = transition["output"]
-
-            if current_state not in states:
-                self.set_status("Validation Error")
-                self.show_warning(
-                    "Validation Error",
-                    f"Row {row_number}: Current State "
-                    f"'{current_state}' is not in Q.",
-                )
-                return
-
-            if next_state not in states:
-                self.set_status("Validation Error")
-                self.show_warning(
-                    "Validation Error",
-                    f"Row {row_number}: Next State "
-                    f"'{next_state}' is not in Q.",
-                )
-                return
-
-            if input_symbol not in input_alphabet:
-                self.set_status("Validation Error")
-                self.show_warning(
-                    "Validation Error",
-                    f"Row {row_number}: Input '{input_symbol}' "
-                    f"is not in Σ.",
-                )
-                return
-
-            if output_symbol not in output_alphabet:
-                self.set_status("Validation Error")
-                self.show_warning(
-                    "Validation Error",
-                    f"Row {row_number}: Output '{output_symbol}' "
-                    f"is not in Γ.",
-                )
-                return
-
-            pair = (current_state, input_symbol)
-
-            if pair in seen_pairs:
-                self.set_status("Validation Error")
-                self.show_warning(
-                    "Validation Error",
-                    f"Row {row_number}: Duplicate transition "
-                    f"for state '{current_state}' "
-                    f"and input '{input_symbol}'.",
-                )
-                return
-
-            seen_pairs.add(pair)
+                return False
 
         self.set_status("Basic Check Passed")
 
@@ -529,15 +446,23 @@ class MainWindow(QMainWindow):
             self,
             "Validation",
             "Basic GUI checks passed.\n\n"
-            "Full machine validation, including transition "
-            "completeness, will be handled by TV3.",
+            "Formal machine validation, including state membership, "
+            "alphabet membership, duplicate transitions and "
+            "transition completeness, is handled by TV3.",
         )
 
+        return True
+
     # ==================================================
-    # SIMULATE
+    # SIMULATION
     # ==================================================
 
     def simulate_machine(self):
+        """
+        Simulation is not implemented here.
+        The actual simulator will be integrated with TV4.
+        """
+
         self.trace_table.setRowCount(0)
         self.output_display.clear()
 
@@ -588,7 +513,7 @@ class MainWindow(QMainWindow):
             QMessageBox.information(
                 self,
                 "Success",
-                f"Machine configuration saved successfully.\n\n"
+                "Machine configuration saved successfully.\n\n"
                 f"File: {file_path}",
             )
 
@@ -600,15 +525,20 @@ class MainWindow(QMainWindow):
             )
 
     # ==================================================
-    # JSON VALIDATION BEFORE LOADING
+    # JSON STRUCTURE VALIDATION
     # ==================================================
 
     @classmethod
     def validate_json_data(cls, data):
+        """
+        Validate JSON structure and data types.
+
+        This method does not perform formal Mealy Machine
+        validation. That responsibility belongs to TV3.
+        """
+
         if not isinstance(data, dict):
-            raise ValueError(
-                "JSON root must be an object."
-            )
+            raise ValueError("JSON root must be an object.")
 
         missing_keys = cls.REQUIRED_KEYS - set(data.keys())
 
@@ -618,6 +548,7 @@ class MainWindow(QMainWindow):
                 f"Missing required fields: {missing_text}"
             )
 
+        # Validate list fields
         list_keys = (
             "states",
             "input_alphabet",
@@ -631,35 +562,35 @@ class MainWindow(QMainWindow):
                     f"Field '{key}' must be a list."
                 )
 
-        string_keys = (
-            "initial_state",
-            "input_string",
-        )
+        # Validate start_state
+        if not isinstance(data["start_state"], str):
+            raise ValueError(
+                "Field 'start_state' must be a string."
+            )
 
-        for key in string_keys:
-            if not isinstance(data[key], str):
-                raise ValueError(
-                    f"Field '{key}' must be a string."
-                )
-
-        for key in (
+        # Validate symbol arrays
+        symbol_keys = (
             "states",
             "input_alphabet",
             "output_alphabet",
-        ):
-            for index, value in enumerate(data[key]):
+        )
+
+        for key in symbol_keys:
+            for index, value in enumerate(data[key], start=1):
                 if not isinstance(value, str):
                     raise ValueError(
-                        f"Field '{key}', item {index + 1} "
-                        f"must be a string."
+                        f"Field '{key}', item {index} "
+                        "must be a string."
                     )
 
-        for index, transition in enumerate(data["transitions"]):
-            row_number = index + 1
-
+        # Validate transitions
+        for index, transition in enumerate(
+            data["transitions"],
+            start=1,
+        ):
             if not isinstance(transition, dict):
                 raise ValueError(
-                    f"Transition {row_number} must be an object."
+                    f"Transition {index} must be an object."
                 )
 
             missing_transition_keys = (
@@ -671,14 +602,14 @@ class MainWindow(QMainWindow):
                     sorted(missing_transition_keys)
                 )
                 raise ValueError(
-                    f"Transition {row_number} is missing fields: "
+                    f"Transition {index} is missing fields: "
                     f"{missing_text}"
                 )
 
             for key in cls.TRANSITION_KEYS:
                 if not isinstance(transition[key], str):
                     raise ValueError(
-                        f"Transition {row_number}: "
+                        f"Transition {index}: "
                         f"'{key}' must be a string."
                     )
 
@@ -707,10 +638,10 @@ class MainWindow(QMainWindow):
             ) as file:
                 data = json.load(file)
 
-            # Validate all data before changing the GUI
+            # Validate everything before changing the GUI.
             self.validate_json_data(data)
 
-            # Update machine definition
+            # Update machine definition.
             self.states_input.setText(
                 ", ".join(data["states"])
             )
@@ -724,14 +655,13 @@ class MainWindow(QMainWindow):
             )
 
             self.initial_state_input.setText(
-                data["initial_state"]
+                data["start_state"]
             )
 
-            self.input_string.setText(
-                data["input_string"]
-            )
+            # Input string is separate from machine definition.
+            self.input_string.clear()
 
-            # Update transition table
+            # Update transition table.
             self.transition_table.setRowCount(0)
 
             for transition in data["transitions"]:
@@ -745,7 +675,7 @@ class MainWindow(QMainWindow):
                         QTableWidgetItem(transition[key]),
                     )
 
-            # Clear old simulation result
+            # Clear old simulation results.
             self.trace_table.setRowCount(0)
             self.output_display.clear()
 
@@ -762,7 +692,7 @@ class MainWindow(QMainWindow):
 
             self.show_error(
                 "JSON Syntax Error",
-                f"Invalid JSON format.\n\n"
+                "Invalid JSON format.\n\n"
                 f"Line: {error.lineno}\n"
                 f"Column: {error.colno}\n"
                 f"Details: {error.msg}",
