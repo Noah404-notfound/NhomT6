@@ -1,9 +1,10 @@
-
-# NhomT6
+# NhomT6 – Mealy Machine Simulator
 
 ## 1. Giới thiệu
 
-Dự án đồ án Nhóm T6.
+NhomT6 là dự án đồ án nhóm được phát triển bằng Python, sử dụng PySide6 để xây dựng giao diện đồ họa.
+
+Dự án hướng đến việc xây dựng ứng dụng hỗ trợ khai báo, kiểm tra và mô phỏng máy Mealy (Mealy Machine).
 
 ## 2. Công nghệ sử dụng
 
@@ -17,11 +18,12 @@ Dự án đồ án Nhóm T6.
 
 ## 3. Yêu cầu môi trường
 
-- Git
+- Windows 10/11
 - Python 3.11.x
+- Git
 - pip
 
-## 4. Hướng dẫn cài đặt
+## 4. Cài đặt dự án
 
 ### Bước 1: Clone repository
 
@@ -42,11 +44,13 @@ python -m venv .venv
 .\.venv\Scripts\Activate.ps1
 ```
 
-Nếu PowerShell chặn script:
+Nếu PowerShell chặn thực thi script:
 
 ```powershell
 Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
 ```
+
+Sau đó kích hoạt lại môi trường ảo.
 
 ### Bước 4: Cài đặt thư viện
 
@@ -69,6 +73,8 @@ NhomT6/
 ├── src/
 │   ├── data/
 │   ├── gui/
+│   │   ├── main.py
+│   │   └── main_window.py
 │   ├── simulator/
 │   └── validator/
 ├── tests/
@@ -80,16 +86,78 @@ NhomT6/
 
 ## 6. Chạy chương trình
 
-Lệnh chạy ứng dụng chính thức sẽ được cập nhật sau khi hoàn thiện và tích hợp các module.
+Sau khi cài đặt thư viện và kích hoạt môi trường ảo, chạy:
 
-## 7. Quản lý thư viện
+```powershell
+python src\gui\main.py
+```
 
-- `requirements.txt`: khai báo thư viện chính.
-- `requirements-lock.txt`: lưu phiên bản các package đã cài đặt.
-- Khi bổ sung thư viện, cần cập nhật dependency tương ứng.
+Hoặc sử dụng trực tiếp Python trong môi trường ảo:
 
-## 8. Lưu ý
+```powershell
+.\.venv\Scripts\python.exe src\gui\main.py
+```
 
-- Không commit thư mục `.venv/` lên GitHub.
+## 7. Chức năng giao diện
+
+Các chức năng giao diện hiện có:
+
+- Khai báo tập trạng thái (Q).
+- Khai báo bảng chữ cái đầu vào (Σ).
+- Khai báo bảng chữ cái đầu ra (Γ).
+- Khai báo trạng thái ban đầu (q0).
+- Thêm và xóa các dòng chuyển trạng thái.
+- Nhập chuỗi đầu vào.
+- Lưu dữ liệu máy Mealy thành file JSON.
+- Mở dữ liệu máy Mealy từ file JSON.
+- Hiển thị bảng Trace và kết quả đầu ra trên giao diện.
+
+Lưu ý: Việc tích hợp và kiểm thử đầy đủ các module Validator và Simulator cần được xác nhận riêng.
+
+## 8. Định dạng dữ liệu JSON
+
+Dữ liệu máy Mealy được lưu theo cấu trúc:
+
+```json
+{
+    "states": ["q0", "q1"],
+    "input_alphabet": ["0", "1"],
+    "output_alphabet": ["A", "B"],
+    "initial_state": "q0",
+    "transitions": [
+        {
+            "current_state": "q0",
+            "input": "0",
+            "next_state": "q1",
+            "output": "A"
+        }
+    ],
+    "input_string": "0101"
+}
+```
+
+Các trường dữ liệu:
+
+- `states`: tập trạng thái.
+- `input_alphabet`: bảng chữ cái đầu vào.
+- `output_alphabet`: bảng chữ cái đầu ra.
+- `initial_state`: trạng thái ban đầu.
+- `transitions`: danh sách các chuyển trạng thái và đầu ra.
+- `input_string`: chuỗi đầu vào cần mô phỏng.
+
+## 9. Quản lý thư viện
+
+- `requirements.txt`: khai báo các thư viện cần thiết.
+- `requirements-lock.txt`: lưu phiên bản cụ thể của các package.
+- Khi bổ sung thư viện mới, cần cập nhật danh sách dependency tương ứng.
+
+## 10. Lưu ý
+
+- Không đưa thư mục `.venv/` lên GitHub.
+- Không commit các file cache Python như `__pycache__/`.
 - Kích hoạt môi trường ảo trước khi cài đặt hoặc chạy chương trình.
-- Sử dụng Python 3.11.x để thống nhất môi trường phát triển.
+- Sử dụng đúng phiên bản Python được quy định trong dự án.
+
+## 11. Repository
+
+GitHub: https://github.com/Noah404-notfound/NhomT6
