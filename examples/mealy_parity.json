@@ -1,0 +1,41 @@
+{
+  "states": [
+    "e",
+    "o"
+  ],
+  "input_alphabet": [
+    "0",
+    "1"
+  ],
+  "output_alphabet": [
+    "0",
+    "1"
+  ],
+  "start_state": "e",
+  "transitions": [
+    {
+      "from": "e",
+      "input": "0",
+      "to": "e",
+      "output": "0"
+    },
+    {
+      "from": "e",
+      "input": "1",
+      "to": "o",
+      "output": "1"
+    },
+    {
+      "from": "o",
+      "input": "0",
+      "to": "o",
+      "output": "1"
+    },
+    {
+      "from": "o",
+      "input": "1",
+      "to": "e",
+      "output": "0"
+    }
+  ]
+}
