@@ -1,6 +1,9 @@
 
 import json
 
+from src.data import MachineFileError, machine_from_dict
+from src.validator import Validator
+
 from PySide6.QtWidgets import (
     QMainWindow,
     QWidget,
@@ -400,57 +403,42 @@ class MainWindow(QMainWindow):
         }
 
     # ==================================================
-    # BASIC GUI VALIDATION
+    # FORMAL MACHINE VALIDATION
     # ==================================================
 
     def validate_machine(self):
-        """
-        Perform basic GUI checks only.
-
-        Formal machine validation is the responsibility of TV3.
-        """
-
+        """Run the shared formal validator and display its supported findings."""
         data = self.get_machine_data()
+        try:
+            machine = machine_from_dict(data)
+        except MachineFileError as error:
+            self.set_status("Validation Error")
+            self.show_warning("Validation Error", str(error))
+            return False
 
-        required_fields = [
-            ("States (Q)", data["states"]),
-            ("Input Alphabet (Σ)", data["input_alphabet"]),
-            ("Output Alphabet (Γ)", data["output_alphabet"]),
-            ("Start State (q₀)", data["start_state"]),
-        ]
+        report = Validator.validate(machine)
+        if report.errors:
+            self.set_status("Validation Error")
+            self.show_warning(
+                "Validation Error",
+                "Machine validation failed:\n\n"
+                + "\n".join(f"• {issue.message}" for issue in report.errors),
+            )
+            return False
 
-        # Check required fields
-        for field_name, value in required_fields:
-            if not value:
-                self.set_status("Validation Error")
-                self.show_warning(
-                    "Validation Error",
-                    f"{field_name} cannot be empty.",
-                )
-                return False
-
-        # Check that every existing transition row is complete.
-        # Do not perform formal transition validation here.
-        for row, transition in enumerate(data["transitions"], start=1):
-            if not all(transition[key] for key in self.TRANSITION_KEYS):
-                self.set_status("Validation Error")
-                self.show_warning(
-                    "Validation Error",
-                    f"Transition row {row} has an empty field.",
-                )
-                return False
-
-        self.set_status("Basic Check Passed")
-
-        QMessageBox.information(
-            self,
-            "Validation",
-            "Basic GUI checks passed.\n\n"
-            "Formal machine validation, including state membership, "
-            "alphabet membership, duplicate transitions and "
-            "transition completeness, is handled by TV3.",
-        )
-
+        if report.warnings:
+            self.set_status("Valid with Warnings")
+            QMessageBox.information(
+                self,
+                "Validation",
+                "Machine is valid, but incomplete:\n\n"
+                + "\n".join(f"• {issue.message}" for issue in report.warnings),
+            )
+        else:
+            self.set_status("Validation Passed")
+            QMessageBox.information(
+                self, "Validation", "Machine validation passed."
+            )
         return True
 
     # ==================================================
