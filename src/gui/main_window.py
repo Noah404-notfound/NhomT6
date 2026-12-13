@@ -1,8 +1,13 @@
 
-import json
 from src.simulator import simulate
 from src.validator import Validator
-from src.data.machine_io import machine_from_dict
+from src.data import (
+    MachineFileError,
+    load_machine,
+    machine_from_dict,
+    machine_to_dict,
+    save_machine,
+)
 
 from PySide6.QtWidgets import (
     QMainWindow,
@@ -28,14 +33,6 @@ from PySide6.QtWidgets import (
 
 class MainWindow(QMainWindow):
     """Main GUI for defining and managing a Mealy Machine."""
-
-    REQUIRED_KEYS = {
-        "states",
-        "input_alphabet",
-        "output_alphabet",
-        "start_state",
-        "transitions",
-    }
 
     TRANSITION_KEYS = (
         "from",
@@ -545,8 +542,6 @@ class MainWindow(QMainWindow):
     # ==================================================
 
     def save_json(self):
-        data = self.get_machine_data()
-
         file_path, _ = QFileDialog.getSaveFileName(
             self,
             "Save Machine Configuration",
@@ -561,17 +556,8 @@ class MainWindow(QMainWindow):
             file_path += ".json"
 
         try:
-            with open(
-                file_path,
-                "w",
-                encoding="utf-8",
-            ) as file:
-                json.dump(
-                    data,
-                    file,
-                    ensure_ascii=False,
-                    indent=4,
-                )
+            machine = machine_from_dict(self.get_machine_data())
+            save_machine(machine, file_path)
 
             self.set_status("JSON Saved")
 
@@ -582,103 +568,12 @@ class MainWindow(QMainWindow):
                 f"File: {file_path}",
             )
 
-        except (OSError, TypeError, ValueError) as error:
+        except (MachineFileError, OSError, TypeError, ValueError) as error:
             self.set_status("Save Error")
             self.show_error(
                 "Save Error",
                 f"Could not save file:\n{error}",
             )
-
-    # ==================================================
-    # JSON STRUCTURE VALIDATION
-    # ==================================================
-
-    @classmethod
-    def validate_json_data(cls, data):
-        """
-        Validate JSON structure and data types.
-
-        This method does not perform formal Mealy Machine
-        validation. That responsibility belongs to TV3.
-        """
-
-        if not isinstance(data, dict):
-            raise ValueError("JSON root must be an object.")
-
-        missing_keys = cls.REQUIRED_KEYS - set(data.keys())
-
-        if missing_keys:
-            missing_text = ", ".join(sorted(missing_keys))
-            raise ValueError(
-                f"Missing required fields: {missing_text}"
-            )
-
-        # Validate list fields
-        list_keys = (
-            "states",
-            "input_alphabet",
-            "output_alphabet",
-            "transitions",
-        )
-
-        for key in list_keys:
-            if not isinstance(data[key], list):
-                raise ValueError(
-                    f"Field '{key}' must be a list."
-                )
-
-        # Validate start_state
-        if not isinstance(data["start_state"], str):
-            raise ValueError(
-                "Field 'start_state' must be a string."
-            )
-
-        # Validate symbol arrays
-        symbol_keys = (
-            "states",
-            "input_alphabet",
-            "output_alphabet",
-        )
-
-        for key in symbol_keys:
-            for index, value in enumerate(data[key], start=1):
-                if not isinstance(value, str):
-                    raise ValueError(
-                        f"Field '{key}', item {index} "
-                        "must be a string."
-                    )
-
-        # Validate transitions
-        for index, transition in enumerate(
-            data["transitions"],
-            start=1,
-        ):
-            if not isinstance(transition, dict):
-                raise ValueError(
-                    f"Transition {index} must be an object."
-                )
-
-            missing_transition_keys = (
-                set(cls.TRANSITION_KEYS) - set(transition.keys())
-            )
-
-            if missing_transition_keys:
-                missing_text = ", ".join(
-                    sorted(missing_transition_keys)
-                )
-                raise ValueError(
-                    f"Transition {index} is missing fields: "
-                    f"{missing_text}"
-                )
-
-            for key in cls.TRANSITION_KEYS:
-                if not isinstance(transition[key], str):
-                    raise ValueError(
-                        f"Transition {index}: "
-                        f"'{key}' must be a string."
-                    )
-
-        return True
 
     # ==================================================
     # OPEN JSON
@@ -696,32 +591,18 @@ class MainWindow(QMainWindow):
             return
 
         try:
-            with open(
-                file_path,
-                "r",
-                encoding="utf-8-sig",
-            ) as file:
-                data = json.load(file)
-
-            # Validate everything before changing the GUI.
-            self.validate_json_data(data)
+            machine = load_machine(file_path)
+            data = machine_to_dict(machine)
 
             # Update machine definition.
-            self.states_input.setText(
-                ", ".join(data["states"])
-            )
-
+            self.states_input.setText(", ".join(data["states"]))
             self.input_alphabet_input.setText(
                 ", ".join(data["input_alphabet"])
             )
-
             self.output_alphabet_input.setText(
                 ", ".join(data["output_alphabet"])
             )
-
-            self.initial_state_input.setText(
-                data["start_state"]
-            )
+            self.initial_state_input.setText(data["start_state"])
 
             # Input string is separate from machine definition.
             self.input_string.clear()
@@ -752,15 +633,11 @@ class MainWindow(QMainWindow):
                 "Machine configuration loaded successfully.",
             )
 
-        except json.JSONDecodeError as error:
-            self.set_status("Invalid JSON")
-
+        except MachineFileError as error:
+            self.set_status("JSON Load Error")
             self.show_error(
-                "JSON Syntax Error",
-                "Invalid JSON format.\n\n"
-                f"Line: {error.lineno}\n"
-                f"Column: {error.colno}\n"
-                f"Details: {error.msg}",
+                "Open Error",
+                f"Could not load JSON file:\n\n{error}",
             )
 
         except (OSError, ValueError, TypeError) as error:
