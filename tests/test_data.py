@@ -41,6 +41,15 @@ class TestLoad(unittest.TestCase):
             m = load_machine(p)
         self.assertEqual(machine_to_dict(m), machine_to_dict(load_machine(EXAMPLES / "mealy_sample.json")))
 
+    def test_extra_field_is_ignored(self):
+        data = json.loads((EXAMPLES / "mealy_sample.json").read_text(encoding="utf-8"))
+        data["input_string"] = "0101"  # trường thừa, ví dụ do giao diện lưu kèm
+        with tempfile.TemporaryDirectory() as d:
+            p = Path(d) / "extra.json"
+            p.write_text(json.dumps(data), encoding="utf-8")
+            m = load_machine(p)
+        self.assertEqual(machine_to_dict(m), machine_to_dict(load_machine(EXAMPLES / "mealy_sample.json")))
+
     def test_duplicate_transition_is_kept_not_overwritten(self):
         data = json.loads((EXAMPLES / "mealy_sample.json").read_text(encoding="utf-8"))
         data["transitions"].append({"from": "q0", "input": "0", "to": "q1", "output": "1"})

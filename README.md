@@ -1,163 +1,302 @@
 # NhomT6 – Mealy Machine Simulator
 
+Ứng dụng mô phỏng máy Mealy được xây dựng bằng Python và PySide6, cung cấp giao diện đồ họa để khai báo máy, quản lý bảng chuyển trạng thái, kiểm tra dữ liệu và mô phỏng chuỗi đầu vào.
+
 ## 1. Giới thiệu
 
-NhomT6 là dự án đồ án nhóm được phát triển bằng Python, sử dụng PySide6 để xây dựng giao diện đồ họa.
+Mealy Machine là một mô hình máy trạng thái hữu hạn, trong đó đầu ra được xác định bởi trạng thái hiện tại và ký hiệu đầu vào.
 
-Dự án hướng đến việc xây dựng ứng dụng hỗ trợ khai báo, kiểm tra và mô phỏng máy Mealy (Mealy Machine).
+Dự án xây dựng ứng dụng hỗ trợ:
+
+- Khai báo tập trạng thái và bảng chữ cái.
+- Thiết lập trạng thái ban đầu.
+- Khai báo các chuyển trạng thái và ký hiệu đầu ra.
+- Kiểm tra tính hợp lệ của máy Mealy.
+- Mô phỏng chuỗi đầu vào.
+- Hiển thị kết quả và quá trình chuyển trạng thái (Simulation Trace).
+- Lưu và mở cấu hình máy Mealy bằng JSON.
 
 ## 2. Công nghệ sử dụng
 
 | Thành phần | Công nghệ |
 |---|---|
 | Ngôn ngữ lập trình | Python 3.11.9 |
-| Framework giao diện | PySide6 6.12.1 |
-| Quản lý thư viện | pip |
-| Môi trường ảo | venv |
+| Giao diện đồ họa | PySide6 6.12.1 |
+| Định dạng dữ liệu | JSON |
+| Kiểm thử | unittest |
 | Quản lý mã nguồn | Git và GitHub |
 
-## 3. Yêu cầu môi trường
+## 3. Cấu trúc dự án
 
-- Windows 10/11
-- Python 3.11.x
-- Git
-- pip
+```text
+NhomT6/
+│
+├── src/
+│   ├── gui/
+│   │   ├── __init__.py
+│   │   ├── main.py
+│   │   └── main_window.py
+│   │
+│   ├── data/
+│   │   ├── __init__.py
+│   │   ├── models.py
+│   │   └── machine_io.py
+│   │
+│   ├── validator/
+│   │
+│   └── simulator/
+│
+├── tests/
+│   ├── test_gui_validation.py
+│   ├── test_pyside.py
+│   └── ...
+│
+├── examples/
+│   └── mealy_sample.json
+│
+├── docs/
+│   └── test_report_tv5.md
+│
+├── requirements.txt
+├── requirements-lock.txt
+├── .gitignore
+└── README.md
+```
 
-## 4. Cài đặt dự án
+### Mô tả các thành phần
 
-### Bước 1: Clone repository
+- `src/gui/`: Xây dựng giao diện người dùng bằng PySide6.
+- `src/data/`: Định nghĩa cấu trúc dữ liệu máy Mealy và xử lý đọc/ghi JSON.
+- `src/validator/`: Kiểm tra tính hợp lệ của máy Mealy.
+- `src/simulator/`: Thực hiện mô phỏng máy Mealy.
+- `tests/`: Chứa các chương trình kiểm thử.
+- `examples/`: Chứa dữ liệu máy Mealy mẫu.
+- `docs/`: Chứa tài liệu và báo cáo kiểm thử.
 
-```bash
+## 4. Yêu cầu hệ thống
+
+Trước khi cài đặt, cần chuẩn bị:
+
+- Python 3.11.x.
+- pip.
+- Git (nếu clone dự án từ GitHub).
+- Hệ điều hành Windows, Linux hoặc macOS có môi trường hỗ trợ giao diện Qt.
+
+Kiểm tra phiên bản Python:
+
+```powershell
+python --version
+```
+
+## 5. Cài đặt
+
+### 5.1. Clone dự án
+
+```powershell
 git clone https://github.com/Noah404-notfound/NhomT6.git
 cd NhomT6
 ```
 
-### Bước 2: Tạo môi trường ảo
+### 5.2. Tạo môi trường ảo
 
 ```powershell
 python -m venv .venv
 ```
 
-### Bước 3: Kích hoạt môi trường ảo
+### 5.3. Kích hoạt môi trường ảo
+
+Trên Windows PowerShell:
 
 ```powershell
 .\.venv\Scripts\Activate.ps1
 ```
 
-Nếu PowerShell chặn thực thi script:
+Nếu PowerShell không cho phép chạy script kích hoạt, có thể sử dụng trực tiếp Python trong môi trường ảo ở các bước tiếp theo mà không cần kích hoạt.
 
-```powershell
-Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
-```
+### 5.4. Cài đặt thư viện
 
-Sau đó kích hoạt lại môi trường ảo.
-
-### Bước 4: Cài đặt thư viện
+Sử dụng file requirements:
 
 ```powershell
 python -m pip install -r requirements.txt
 ```
 
-### Bước 5: Kiểm tra PySide6
+Nếu cần cài đặt theo phiên bản đã khóa:
 
 ```powershell
-python -c "from PySide6.QtWidgets import QApplication, QWidget; print('PySide6 OK')"
-```
-
-## 5. Cấu trúc thư mục
-
-```text
-NhomT6/
-├── docs/
-├── examples/
-├── src/
-│   ├── data/
-│   ├── gui/
-│   │   ├── main.py
-│   │   └── main_window.py
-│   ├── simulator/
-│   └── validator/
-├── tests/
-├── .gitignore
-├── requirements.txt
-├── requirements-lock.txt
-└── README.md
+python -m pip install -r requirements-lock.txt
 ```
 
 ## 6. Chạy chương trình
 
-Sau khi cài đặt thư viện và kích hoạt môi trường ảo, chạy:
+**Lưu ý:** Thực hiện lệnh từ thư mục gốc của repository.
+
+Khởi chạy bằng Python:
 
 ```powershell
-python src\gui\main.py
+python -m src.gui.main
 ```
 
 Hoặc sử dụng trực tiếp Python trong môi trường ảo:
 
 ```powershell
-.\.venv\Scripts\python.exe src\gui\main.py
+.\.venv\Scripts\python.exe -m src.gui.main
 ```
+
+Không chạy trực tiếp `src/gui/main.py` vì chương trình sử dụng relative import trong package `src.gui`.
 
 ## 7. Chức năng giao diện
 
-Các chức năng giao diện hiện có:
+Ứng dụng cung cấp các chức năng chính:
 
-- Khai báo tập trạng thái (Q).
-- Khai báo bảng chữ cái đầu vào (Σ).
-- Khai báo bảng chữ cái đầu ra (Γ).
-- Khai báo trạng thái ban đầu (q0).
-- Thêm và xóa các dòng chuyển trạng thái.
+### 7.1. Khai báo máy Mealy
+
+- Nhập tập trạng thái (Q).
+- Nhập bảng chữ cái đầu vào (Σ).
+- Nhập bảng chữ cái đầu ra (Γ).
+- Thiết lập trạng thái ban đầu (q0).
+- Khai báo các chuyển trạng thái.
+
+### 7.2. Quản lý bảng chuyển trạng thái
+
+- Thêm dòng chuyển trạng thái.
+- Xóa dòng chuyển trạng thái.
+- Khai báo trạng thái nguồn.
+- Khai báo ký hiệu đầu vào.
+- Khai báo trạng thái đích.
+- Khai báo ký hiệu đầu ra.
+
+### 7.3. Kiểm tra dữ liệu
+
+Chức năng Validate thực hiện kiểm tra dữ liệu máy Mealy trước khi mô phỏng.
+
+### 7.4. Mô phỏng
+
 - Nhập chuỗi đầu vào.
-- Lưu dữ liệu máy Mealy thành file JSON.
-- Mở dữ liệu máy Mealy từ file JSON.
-- Hiển thị bảng Trace và kết quả đầu ra trên giao diện.
+- Thực hiện mô phỏng máy Mealy.
+- Hiển thị kết quả đầu ra.
+- Hiển thị trạng thái cuối cùng.
+- Hiển thị bảng truy vết các bước chuyển trạng thái.
 
-Lưu ý: Việc tích hợp và kiểm thử đầy đủ các module Validator và Simulator cần được xác nhận riêng.
+### 7.5. Lưu và mở JSON
+
+- Lưu cấu hình máy Mealy thành file JSON.
+- Mở cấu hình máy Mealy từ file JSON.
 
 ## 8. Định dạng dữ liệu JSON
 
-Dữ liệu máy Mealy được lưu theo cấu trúc:
+Dữ liệu máy Mealy được lưu theo schema thống nhất của module Data.
+
+### 8.1. Cấu trúc JSON
+
+Ví dụ:
 
 ```json
 {
-    "states": ["q0", "q1"],
-    "input_alphabet": ["0", "1"],
-    "output_alphabet": ["A", "B"],
-    "initial_state": "q0",
-    "transitions": [
-        {
-            "current_state": "q0",
-            "input": "0",
-            "next_state": "q1",
-            "output": "A"
-        }
-    ],
-    "input_string": "0101"
+  "states": [
+    "q0",
+    "q1"
+  ],
+  "input_alphabet": [
+    "0",
+    "1"
+  ],
+  "output_alphabet": [
+    "A",
+    "B"
+  ],
+  "start_state": "q0",
+  "transitions": [
+    {
+      "from": "q0",
+      "input": "0",
+      "to": "q1",
+      "output": "A"
+    },
+    {
+      "from": "q0",
+      "input": "1",
+      "to": "q0",
+      "output": "B"
+    }
+  ]
 }
 ```
 
-Các trường dữ liệu:
+### 8.2. Giải thích các trường
 
-- `states`: tập trạng thái.
-- `input_alphabet`: bảng chữ cái đầu vào.
-- `output_alphabet`: bảng chữ cái đầu ra.
-- `initial_state`: trạng thái ban đầu.
-- `transitions`: danh sách các chuyển trạng thái và đầu ra.
-- `input_string`: chuỗi đầu vào cần mô phỏng.
+| Trường | Ý nghĩa |
+|---|---|
+| `states` | Danh sách trạng thái của máy (Q). |
+| `input_alphabet` | Bảng chữ cái đầu vào (Σ). |
+| `output_alphabet` | Bảng chữ cái đầu ra (Γ). |
+| `start_state` | Trạng thái ban đầu (q0). |
+| `transitions` | Danh sách các chuyển trạng thái. |
+| `from` | Trạng thái nguồn của chuyển trạng thái. |
+| `input` | Ký hiệu đầu vào. |
+| `to` | Trạng thái đích. |
+| `output` | Ký hiệu đầu ra tương ứng. |
 
-## 9. Quản lý thư viện
+### 8.3. Lưu ý về dữ liệu JSON
 
-- `requirements.txt`: khai báo các thư viện cần thiết.
-- `requirements-lock.txt`: lưu phiên bản cụ thể của các package.
-- Khi bổ sung thư viện mới, cần cập nhật danh sách dependency tương ứng.
+- Các trường bắt buộc phải có đúng tên và kiểu dữ liệu theo schema.
+- `transitions` là danh sách các đối tượng chuyển trạng thái.
+- Mỗi đối tượng trong `transitions` phải có đủ bốn trường `from`, `input`, `to`, `output`.
+- Chuỗi đầu vào được nhập riêng trên giao diện khi thực hiện mô phỏng.
+- Trường `input_string` không thuộc cấu trúc JSON lưu máy Mealy.
+- Việc kiểm tra định dạng JSON được thực hiện bởi module Data; việc kiểm tra ngữ nghĩa thuộc trách nhiệm của Validator.
 
-## 10. Lưu ý
+## 9. Kiểm thử
 
-- Không đưa thư mục `.venv/` lên GitHub.
-- Không commit các file cache Python như `__pycache__/`.
-- Kích hoạt môi trường ảo trước khi cài đặt hoặc chạy chương trình.
-- Sử dụng đúng phiên bản Python được quy định trong dự án.
+Dự án sử dụng thư viện `unittest` để kiểm thử.
 
-## 11. Repository
+### 9.1. Chạy toàn bộ bộ kiểm thử
 
-GitHub: https://github.com/Noah404-notfound/NhomT6
+Từ thư mục gốc dự án:
+
+```powershell
+python -m unittest discover -s tests -v
+```
+
+Hoặc sử dụng Python trong môi trường ảo:
+
+```powershell
+.\.venv\Scripts\python.exe -m unittest discover -s tests -v
+```
+
+### 9.2. Nội dung kiểm thử
+
+Các nhóm kiểm thử hiện có bao gồm:
+
+- Kiểm tra cấu trúc dữ liệu và thao tác với JSON.
+- Kiểm tra chức năng mô phỏng.
+- Kiểm tra khởi tạo giao diện PySide6.
+- Kiểm tra một số trường hợp validation và schema dữ liệu.
+
+Chi tiết kết quả kiểm thử được trình bày trong thư mục `docs/`.
+
+## 10. Quản lý thư viện và dependency
+
+- `requirements.txt`: Khai báo các thư viện cần thiết cho dự án.
+- `requirements-lock.txt`: Lưu phiên bản cụ thể của các package và thành phần liên quan.
+- `.gitignore`: Loại trừ các file và thư mục không cần đưa vào Git, chẳng hạn môi trường ảo `.venv/`.
+
+Khi bổ sung hoặc thay đổi thư viện, cần cập nhật dependency tương ứng để các thành viên có thể thiết lập môi trường thống nhất.
+
+## 11. Quy trình phát triển
+
+Dự án sử dụng Git và GitHub để quản lý mã nguồn.
+
+Quy trình làm việc cơ bản:
+
+1. Tạo hoặc chuyển sang branch phụ trách chức năng.
+2. Thực hiện thay đổi trong phạm vi được phân công.
+3. Chạy kiểm thử trước khi commit.
+4. Kiểm tra thay đổi bằng `git diff`.
+5. Commit với nội dung mô tả rõ ràng.
+6. Push branch lên GitHub.
+7. Tích hợp các chức năng sau khi kiểm tra tính tương thích.
+
+## 12. Tài liệu liên quan
+
+Các tài liệu bổ sung được lưu trong thư mục `docs/`, bao gồm báo cáo kiểm thử và các tài liệu phục vụ quá trình phát triển dự án.

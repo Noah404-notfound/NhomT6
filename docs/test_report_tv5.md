@@ -1,46 +1,68 @@
-# TV5 – GUI Validation Test Report
+# NhomT6 – Integrated Test Report
 
 ## 1. Mục tiêu
 
-Kiểm tra các chức năng kiểm tra dữ liệu cơ bản của giao diện Mealy Machine Simulator.
+Kiểm tra khả năng tạo giao diện PySide6, xử lý dữ liệu Mealy Machine theo JSON schema dùng chung và xác thực dữ liệu đầu vào trên GUI.
 
 ## 2. Môi trường kiểm thử
 
 - Python: 3.11.9
 - PySide6: 6.12.1
-- Framework: unittest
+- Framework: `unittest`
 - Execution mode: Qt offscreen
+- Operating System: Windows
 
-## 3. Kết quả
+## 3. Phạm vi kiểm thử
 
-| Test ID | Nội dung | Kết quả |
+| Test ID | Nội dung | Module |
 |---|---|---|
-| TC01 | Dữ liệu máy Mealy hợp lệ | PASS |
-| TC02 | Thiếu trường bắt buộc | PASS |
-| TC03 | Trùng ký hiệu | PASS |
-| TC04 | Initial state không thuộc Q | PASS |
-| TC05 | Không có transition | PASS |
-| TC06 | Transition thiếu trường | PASS |
-| TC07 | Current state không thuộc Q | PASS |
-| TC08 | Next state không thuộc Q | PASS |
-| TC09 | Input không thuộc Σ | PASS |
-| TC10 | Output không thuộc Γ | PASS |
-| TC11 | Trùng cặp (current_state, input) | PASS |
-| TC12 | Chuỗi đầu vào rỗng ε | PASS |
+| TC01 | GUI tạo dữ liệu theo JSON schema dùng chung | GUI |
+| TC02 | Từ chối dữ liệu thiếu trường bắt buộc | Data |
+| TC03 | Chấp nhận JSON schema hợp lệ | Data |
+| TC04 | Không yêu cầu trường input_string trong Machine JSON | Data |
+| TC05 | Chấp nhận danh sách transition rỗng ở bước kiểm tra định dạng | Data |
+| TC06 | Từ chối kiểu dữ liệu states không hợp lệ | Data |
+| TC07 | Từ chối phần tử transition không đúng kiểu | Data |
+| TC08 | Từ chối transition thiếu trường bắt buộc | Data |
+| TC09 | GUI từ chối dữ liệu đầu vào bắt buộc bị bỏ trống | GUI Validation |
+| TC10 | GUI từ chối ô output trong transition bị bỏ trống | GUI Validation |
 
-## 4. Tổng kết
+**Lưu ý:** TC01–TC10 là các trường hợp kiểm thử liên quan đến GUI và Data API. Bảng kết quả tổng hợp bên dưới bao gồm toàn bộ 32 test của dự án, bao gồm cả Simulator và PySide6 GUI.
 
-- Tổng số test: 12
-- Passed: 12
-- Failed: 0
-- Errors: 0
-- Thời gian thực thi: 0.106 giây
+## 4. Kết quả kiểm thử
 
-Tất cả 12 trường hợp kiểm thử validation cơ bản của GUI đều vượt qua.
+Kết quả chạy toàn bộ test suite:
 
-## 5. Phạm vi chưa kiểm thử
+```text
+Ran 32 tests in 0.152s
 
-- Tích hợp Validator TV3.
-- Tích hợp Simulator TV4.
-- Kiểm thử mô phỏng đầu-cuối.
-- Kiểm thử tính đầy đủ của bảng chuyển trạng thái.
+OK
+```
+
+| Nhóm kiểm thử | Số lượng | Passed | Failed |
+|---|---:|---:|---:|
+| Data | 15 | 15 | 0 |
+| Simulator | 6 | 6 | 0 |
+| GUI Validation | 10 | 10 | 0 |
+| PySide6 GUI | 1 | 1 | 0 |
+| **Tổng cộng** | **32** | **32** | **0** |
+
+## 5. Lệnh thực thi
+
+```powershell
+python -m unittest discover -s tests -v
+```
+
+## 6. Nhận xét
+
+- Các test Data xác nhận việc đọc, kiểm tra cấu trúc và xử lý JSON theo schema dùng chung.
+- Các test Simulator xác nhận những trường hợp mô phỏng đầu vào, xử lý ký hiệu không hợp lệ và transition bị thiếu.
+- Các test GUI Validation xác nhận dữ liệu đầu vào được kiểm tra trước khi xử lý.
+- Test PySide6 xác nhận cửa sổ GUI có thể được khởi tạo trong chế độ offscreen.
+- Toàn bộ 32 test đều vượt qua.
+
+## 7. Giới hạn kiểm thử
+
+- Chưa có bộ test tự động bao phủ đầy đủ thao tác tương tác Open JSON, Save JSON, Validate và Simulate trên GUI.
+- Chưa kiểm thử tự động toàn bộ luồng đầu-cuối từ nhập dữ liệu trên giao diện đến kết quả mô phỏng.
+- Kết quả kiểm thử GUI offscreen không thay thế việc kiểm tra giao diện thực tế trên môi trường desktop.
