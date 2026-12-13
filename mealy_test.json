@@ -1,3 +1,4 @@
+
 {
     "states": [
         "q0",
@@ -11,32 +12,31 @@
         "A",
         "B"
     ],
-    "initial_state": "q0",
+    "start_state": "q0",
     "transitions": [
         {
-            "current_state": "q0",
+            "from": "q0",
             "input": "0",
-            "next_state": "q1",
+            "to": "q1",
             "output": "A"
         },
         {
-            "current_state": "q0",
+            "from": "q0",
             "input": "1",
-            "next_state": "q0",
+            "to": "q0",
             "output": "B"
         },
         {
-            "current_state": "q1",
+            "from": "q1",
             "input": "0",
-            "next_state": "q0",
+            "to": "q0",
             "output": "B"
         },
         {
-            "current_state": "q1",
+            "from": "q1",
             "input": "1",
-            "next_state": "q1",
+            "to": "q1",
             "output": "A"
         }
-    ],
-    "input_string": "0101"
+    ]
 }
