@@ -20,6 +20,9 @@ class TestGUIValidation(unittest.TestCase):
         self.window = MainWindow()
 
         # Prevent modal dialogs from blocking automated tests.
+        self.info_patcher = patch.object(
+            self.window, "show_info"
+        )
         self.warning_patcher = patch.object(
             self.window, "show_warning"
         )
@@ -27,11 +30,13 @@ class TestGUIValidation(unittest.TestCase):
             self.window, "show_error"
         )
 
+        self.info_patcher.start()
         self.warning_patcher.start()
         self.error_patcher.start()
 
 
     def tearDown(self):
+        self.info_patcher.stop()
         self.warning_patcher.stop()
         self.error_patcher.stop()
         self.window.close()
@@ -139,6 +144,38 @@ class TestGUIValidation(unittest.TestCase):
         self.window.show_error.assert_called_once()
         self.window.show_warning.assert_not_called()
 
+    def test_11_incomplete_machine_calls_show_warning(self):
+        self.fill_valid_machine()
+
+        self.assertTrue(self.window.validate_machine())
+        self.window.show_warning.assert_called_once()
+        self.window.show_error.assert_not_called()
+        self.window.show_info.assert_not_called()
+
+    def test_12_complete_machine_calls_show_info(self):
+        self.window.states_input.setText("q0, q1")
+        self.window.input_alphabet_input.setText("0, 1")
+        self.window.output_alphabet_input.setText("A, B")
+        self.window.initial_state_input.setText("q0")
+
+        rows = [
+            ["q0", "0", "q1", "A"],
+            ["q0", "1", "q0", "B"],
+            ["q1", "0", "q0", "B"],
+            ["q1", "1", "q1", "A"],
+        ]
+        self.window.transition_table.setRowCount(len(rows))
+        for row_idx, values in enumerate(rows):
+            for col_idx, value in enumerate(values):
+                self.window.transition_table.setItem(
+                    row_idx, col_idx, QTableWidgetItem(value)
+                )
+
+        self.assertTrue(self.window.validate_machine())
+        self.window.show_info.assert_called_once()
+        self.window.show_warning.assert_not_called()
+        self.window.show_error.assert_not_called()
+
     def test_10_empty_transition_cell_rejected(self):
         self.window.states_input.setText("q0, q1")
         self.window.input_alphabet_input.setText("0")
@@ -157,6 +194,38 @@ class TestGUIValidation(unittest.TestCase):
         self.assertFalse(self.window.validate_machine())
         self.window.show_error.assert_called_once()
         self.window.show_warning.assert_not_called()
+
+    def test_11_incomplete_machine_calls_show_warning(self):
+        self.fill_valid_machine()
+
+        self.assertTrue(self.window.validate_machine())
+        self.window.show_warning.assert_called_once()
+        self.window.show_error.assert_not_called()
+        self.window.show_info.assert_not_called()
+
+    def test_12_complete_machine_calls_show_info(self):
+        self.window.states_input.setText("q0, q1")
+        self.window.input_alphabet_input.setText("0, 1")
+        self.window.output_alphabet_input.setText("A, B")
+        self.window.initial_state_input.setText("q0")
+
+        rows = [
+            ["q0", "0", "q1", "A"],
+            ["q0", "1", "q0", "B"],
+            ["q1", "0", "q0", "B"],
+            ["q1", "1", "q1", "A"],
+        ]
+        self.window.transition_table.setRowCount(len(rows))
+        for row_idx, values in enumerate(rows):
+            for col_idx, value in enumerate(values):
+                self.window.transition_table.setItem(
+                    row_idx, col_idx, QTableWidgetItem(value)
+                )
+
+        self.assertTrue(self.window.validate_machine())
+        self.window.show_info.assert_called_once()
+        self.window.show_warning.assert_not_called()
+        self.window.show_error.assert_not_called()
 
 
 if __name__ == "__main__":

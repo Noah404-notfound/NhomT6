@@ -108,6 +108,12 @@ Sử dụng file requirements:
 python -m pip install -r requirements.txt
 ```
 
+Nếu chưa kích hoạt môi trường ảo (như trường hợp PowerShell chặn `Activate.ps1`), hãy cài trực tiếp vào `.venv`:
+
+```powershell
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+```
+
 Nếu cần cài đặt theo phiên bản đã khóa:
 
 ```powershell
@@ -178,6 +184,8 @@ Chức năng Validate thực hiện kiểm tra tính hợp lệ của dữ liệ
 - Hiển thị kết quả đầu ra.
 - Hiển thị trạng thái cuối cùng.
 - Hiển thị bảng truy vết các bước chuyển trạng thái.
+
+Lưu ý: Ô `Input String` trên giao diện hiện coi mỗi ký tự trong chuỗi là một ký hiệu đầu vào (1 ký tự/bước). Nếu gọi trực tiếp API `simulate(machine, input_symbols)` trong `src.simulator`, hàm hỗ trợ truyền danh sách token nhiều ký tự (`list[str]`).
 
 ### 7.5. Lưu và mở JSON
 
@@ -270,6 +278,18 @@ Ví dụ, chạy kiểm thử dữ liệu:
 
 ```powershell
 python -m unittest tests.test_data -v
+```
+
+Chạy kiểm thử kiểm tra hợp lệ (Validator):
+
+```powershell
+python -m unittest tests.test_validator -v
+```
+
+Chạy kiểm thử bộ mô phỏng (Simulator):
+
+```powershell
+python -m unittest tests.test_simulator -v
 ```
 
 Chạy kiểm thử giao diện:

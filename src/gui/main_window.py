@@ -306,6 +306,9 @@ class MainWindow(QMainWindow):
     def set_status(self, message):
         self.status_label.setText(f"● {message}")
 
+    def show_info(self, title, message):
+        QMessageBox.information(self, title, message)
+
     def show_warning(self, title, message):
         QMessageBox.warning(self, title, message)
 
@@ -432,16 +435,14 @@ class MainWindow(QMainWindow):
         if report.warnings:
             self.set_status("Valid With Warnings")
             messages = "\n".join(issue.message for issue in report.warnings)
-            QMessageBox.warning(
-                self,
+            self.show_warning(
                 "Validation Warnings",
                 "The machine passed formal validation, "
                 "but has completeness warnings:\n\n" + messages,
             )
         else:
             self.set_status("Validation Passed")
-            QMessageBox.information(
-                self,
+            self.show_info(
                 "Validation Successful",
                 "The Mealy machine passed all validation checks.",
             )
@@ -514,8 +515,7 @@ class MainWindow(QMainWindow):
 
             if result.success:
                 self.set_status("Simulation Completed")
-                QMessageBox.information(
-                    self,
+                self.show_info(
                     "Simulation Successful",
                     "Simulation completed successfully.\n\n"
                     f"Output: {result.output}\n"
@@ -561,8 +561,7 @@ class MainWindow(QMainWindow):
 
             self.set_status("JSON Saved")
 
-            QMessageBox.information(
-                self,
+            self.show_info(
                 "Success",
                 "Machine configuration saved successfully.\n\n"
                 f"File: {file_path}",
@@ -627,8 +626,7 @@ class MainWindow(QMainWindow):
 
             self.set_status("JSON Loaded")
 
-            QMessageBox.information(
-                self,
+            self.show_info(
                 "Success",
                 "Machine configuration loaded successfully.",
             )
