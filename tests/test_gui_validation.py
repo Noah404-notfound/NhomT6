@@ -8,6 +8,7 @@ os.environ["QT_QPA_PLATFORM"] = "offscreen"
 from PySide6.QtWidgets import QApplication, QTableWidgetItem
 
 from src.gui.main_window import MainWindow
+from src.data import MachineFileError, machine_from_dict
 
 
 class TestGUIValidation(unittest.TestCase):
@@ -22,10 +23,17 @@ class TestGUIValidation(unittest.TestCase):
         self.warning_patcher = patch.object(
             self.window, "show_warning"
         )
+        self.error_patcher = patch.object(
+            self.window, "show_error"
+        )
+
         self.warning_patcher.start()
+        self.error_patcher.start()
+
 
     def tearDown(self):
         self.warning_patcher.stop()
+        self.error_patcher.stop()
         self.window.close()
 
     def fill_valid_machine(self):
@@ -76,46 +84,50 @@ class TestGUIValidation(unittest.TestCase):
         data = self.valid_json_data()
         del data["start_state"]
 
-        with self.assertRaises(ValueError):
-            MainWindow.validate_json_data(data)
+        with self.assertRaises(MachineFileError):
+            machine_from_dict(data)
 
     def test_03_valid_json_schema_accepted(self):
-        self.assertTrue(
-            MainWindow.validate_json_data(self.valid_json_data())
-        )
+        machine = machine_from_dict(self.valid_json_data())
+
+        self.assertIsNotNone(machine)
 
     def test_04_input_string_not_required(self):
         data = self.valid_json_data()
 
         self.assertNotIn("input_string", data)
-        self.assertTrue(MainWindow.validate_json_data(data))
+
+        machine = machine_from_dict(data)
+        self.assertIsNotNone(machine)
 
     def test_05_empty_transition_list_allowed(self):
         data = self.valid_json_data()
         data["transitions"] = []
 
-        self.assertTrue(MainWindow.validate_json_data(data))
+        machine = machine_from_dict(data)
+
+        self.assertIsNotNone(machine)
 
     def test_06_invalid_states_type_rejected(self):
         data = self.valid_json_data()
         data["states"] = "q0, q1"
 
-        with self.assertRaises(ValueError):
-            MainWindow.validate_json_data(data)
+        with self.assertRaises(MachineFileError):
+            machine_from_dict(data)
 
     def test_07_invalid_transition_type_rejected(self):
         data = self.valid_json_data()
         data["transitions"] = ["invalid"]
 
-        with self.assertRaises(ValueError):
-            MainWindow.validate_json_data(data)
+        with self.assertRaises(MachineFileError):
+            machine_from_dict(data)
 
     def test_08_missing_transition_key_rejected(self):
         data = self.valid_json_data()
         del data["transitions"][0]["output"]
 
-        with self.assertRaises(ValueError):
-            MainWindow.validate_json_data(data)
+        with self.assertRaises(MachineFileError):
+            machine_from_dict(data)
 
     def test_09_empty_required_input_rejected(self):
         self.window.states_input.setText("")
@@ -124,7 +136,8 @@ class TestGUIValidation(unittest.TestCase):
         self.window.initial_state_input.setText("q0")
 
         self.assertFalse(self.window.validate_machine())
-        self.window.show_warning.assert_called_once()
+        self.window.show_error.assert_called_once()
+        self.window.show_warning.assert_not_called()
 
     def test_10_empty_transition_cell_rejected(self):
         self.window.states_input.setText("q0, q1")
@@ -142,7 +155,8 @@ class TestGUIValidation(unittest.TestCase):
             )
 
         self.assertFalse(self.window.validate_machine())
-        self.window.show_warning.assert_called_once()
+        self.window.show_error.assert_called_once()
+        self.window.show_warning.assert_not_called()
 
 
 if __name__ == "__main__":

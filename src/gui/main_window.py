@@ -1,5 +1,13 @@
 
-import json
+from src.simulator import simulate
+from src.validator import Validator
+from src.data import (
+    MachineFileError,
+    load_machine,
+    machine_from_dict,
+    machine_to_dict,
+    save_machine,
+)
 
 from PySide6.QtWidgets import (
     QMainWindow,
@@ -25,14 +33,6 @@ from PySide6.QtWidgets import (
 
 class MainWindow(QMainWindow):
     """Main GUI for defining and managing a Mealy Machine."""
-
-    REQUIRED_KEYS = {
-        "states",
-        "input_alphabet",
-        "output_alphabet",
-        "start_state",
-        "transitions",
-    }
 
     TRANSITION_KEYS = (
         "from",
@@ -404,52 +404,47 @@ class MainWindow(QMainWindow):
     # ==================================================
 
     def validate_machine(self):
-        """
-        Perform basic GUI checks only.
+        """Run formal Mealy-machine validation using TV3."""
 
-        Formal machine validation is the responsibility of TV3.
-        """
+        try:
+            machine = machine_from_dict(self.get_machine_data())
+            report = Validator.validate(machine)
+        except Exception as exc:
+            self.set_status("Validation Error")
+            self.show_error(
+                "Validation Error",
+                f"Could not build or validate the machine:\n{exc}",
+            )
+            return False
 
-        data = self.get_machine_data()
+        if report.errors:
+            self.set_status("Validation Failed")
+            messages = "\n".join(issue.message for issue in report.errors)
 
-        required_fields = [
-            ("States (Q)", data["states"]),
-            ("Input Alphabet (Σ)", data["input_alphabet"]),
-            ("Output Alphabet (Γ)", data["output_alphabet"]),
-            ("Start State (q₀)", data["start_state"]),
-        ]
-
-        # Check required fields
-        for field_name, value in required_fields:
-            if not value:
-                self.set_status("Validation Error")
-                self.show_warning(
-                    "Validation Error",
-                    f"{field_name} cannot be empty.",
+            if report.warnings:
+                messages += "\n\nWarnings:\n" + "\n".join(
+                    issue.message for issue in report.warnings
                 )
-                return False
 
-        # Check that every existing transition row is complete.
-        # Do not perform formal transition validation here.
-        for row, transition in enumerate(data["transitions"], start=1):
-            if not all(transition[key] for key in self.TRANSITION_KEYS):
-                self.set_status("Validation Error")
-                self.show_warning(
-                    "Validation Error",
-                    f"Transition row {row} has an empty field.",
-                )
-                return False
+            self.show_error("Machine Validation Failed", messages)
+            return False
 
-        self.set_status("Basic Check Passed")
-
-        QMessageBox.information(
-            self,
-            "Validation",
-            "Basic GUI checks passed.\n\n"
-            "Formal machine validation, including state membership, "
-            "alphabet membership, duplicate transitions and "
-            "transition completeness, is handled by TV3.",
-        )
+        if report.warnings:
+            self.set_status("Valid With Warnings")
+            messages = "\n".join(issue.message for issue in report.warnings)
+            QMessageBox.warning(
+                self,
+                "Validation Warnings",
+                "The machine passed formal validation, "
+                "but has completeness warnings:\n\n" + messages,
+            )
+        else:
+            self.set_status("Validation Passed")
+            QMessageBox.information(
+                self,
+                "Validation Successful",
+                "The Mealy machine passed all validation checks.",
+            )
 
         return True
 
@@ -458,30 +453,95 @@ class MainWindow(QMainWindow):
     # ==================================================
 
     def simulate_machine(self):
-        """
-        Simulation is not implemented here.
-        The actual simulator will be integrated with TV4.
-        """
+        """Run simulation using the shared TV3 and TV4 modules."""
 
         self.trace_table.setRowCount(0)
         self.output_display.clear()
 
-        self.set_status("Waiting for TV4")
+        try:
+            machine = machine_from_dict(self.get_machine_data())
+            report = Validator.validate(machine)
 
-        QMessageBox.information(
-            self,
-            "Simulation",
-            "Simulator integration is pending TV4.\n\n"
-            "The GUI is not running a real simulation yet.",
-        )
+            if report.errors:
+                self.set_status("Simulation Blocked")
+                messages = "\n".join(issue.message for issue in report.errors)
+                self.show_error(
+                    "Invalid Mealy Machine",
+                    "Simulation cannot start because validation failed:\n\n"
+                    + messages,
+                )
+                return
+
+            if report.warnings:
+                warning_messages = "\n".join(
+                    issue.message for issue in report.warnings
+                )
+                self.show_warning(
+                    "Validation Warnings",
+                    "The machine has incomplete transitions. "
+                    "Simulation will continue and may stop if a missing "
+                    "transition is reached.\n\n" + warning_messages,
+                )
+
+            # Current GUI input format supports single-character symbols.
+            input_symbols = self.input_string.text().strip()
+            result = simulate(machine, input_symbols)
+
+            # Display all completed steps, including partial traces on failure.
+            for step in result.trace:
+                row = self.trace_table.rowCount()
+                self.trace_table.insertRow(row)
+
+                values = [
+                    str(step.step),
+                    step.current_state,
+                    step.input_symbol,
+                    step.output_symbol,
+                    step.next_state,
+                ]
+
+                for column, value in enumerate(values):
+                    self.trace_table.setItem(
+                        row,
+                        column,
+                        QTableWidgetItem(str(value)),
+                    )
+
+            self.output_display.setPlainText(
+                f"Output: {result.output}\n"
+                f"Final State: {result.final_state}"
+            )
+
+            if result.success:
+                self.set_status("Simulation Completed")
+                QMessageBox.information(
+                    self,
+                    "Simulation Successful",
+                    "Simulation completed successfully.\n\n"
+                    f"Output: {result.output}\n"
+                    f"Final State: {result.final_state}",
+                )
+            else:
+                self.set_status("Simulation Incomplete")
+                self.show_error(
+                    "Simulation Failed",
+                    f"{result.error}\n\n"
+                    f"Partial output: {result.output}\n"
+                    f"Current state: {result.final_state}",
+                )
+
+        except Exception as exc:
+            self.set_status("Simulation Error")
+            self.show_error(
+                "Simulation Error",
+                f"An unexpected error occurred:\n{exc}",
+            )
 
     # ==================================================
     # SAVE JSON
     # ==================================================
 
     def save_json(self):
-        data = self.get_machine_data()
-
         file_path, _ = QFileDialog.getSaveFileName(
             self,
             "Save Machine Configuration",
@@ -496,17 +556,8 @@ class MainWindow(QMainWindow):
             file_path += ".json"
 
         try:
-            with open(
-                file_path,
-                "w",
-                encoding="utf-8",
-            ) as file:
-                json.dump(
-                    data,
-                    file,
-                    ensure_ascii=False,
-                    indent=4,
-                )
+            machine = machine_from_dict(self.get_machine_data())
+            save_machine(machine, file_path)
 
             self.set_status("JSON Saved")
 
@@ -517,103 +568,12 @@ class MainWindow(QMainWindow):
                 f"File: {file_path}",
             )
 
-        except (OSError, TypeError, ValueError) as error:
+        except (MachineFileError, OSError, TypeError, ValueError) as error:
             self.set_status("Save Error")
             self.show_error(
                 "Save Error",
                 f"Could not save file:\n{error}",
             )
-
-    # ==================================================
-    # JSON STRUCTURE VALIDATION
-    # ==================================================
-
-    @classmethod
-    def validate_json_data(cls, data):
-        """
-        Validate JSON structure and data types.
-
-        This method does not perform formal Mealy Machine
-        validation. That responsibility belongs to TV3.
-        """
-
-        if not isinstance(data, dict):
-            raise ValueError("JSON root must be an object.")
-
-        missing_keys = cls.REQUIRED_KEYS - set(data.keys())
-
-        if missing_keys:
-            missing_text = ", ".join(sorted(missing_keys))
-            raise ValueError(
-                f"Missing required fields: {missing_text}"
-            )
-
-        # Validate list fields
-        list_keys = (
-            "states",
-            "input_alphabet",
-            "output_alphabet",
-            "transitions",
-        )
-
-        for key in list_keys:
-            if not isinstance(data[key], list):
-                raise ValueError(
-                    f"Field '{key}' must be a list."
-                )
-
-        # Validate start_state
-        if not isinstance(data["start_state"], str):
-            raise ValueError(
-                "Field 'start_state' must be a string."
-            )
-
-        # Validate symbol arrays
-        symbol_keys = (
-            "states",
-            "input_alphabet",
-            "output_alphabet",
-        )
-
-        for key in symbol_keys:
-            for index, value in enumerate(data[key], start=1):
-                if not isinstance(value, str):
-                    raise ValueError(
-                        f"Field '{key}', item {index} "
-                        "must be a string."
-                    )
-
-        # Validate transitions
-        for index, transition in enumerate(
-            data["transitions"],
-            start=1,
-        ):
-            if not isinstance(transition, dict):
-                raise ValueError(
-                    f"Transition {index} must be an object."
-                )
-
-            missing_transition_keys = (
-                set(cls.TRANSITION_KEYS) - set(transition.keys())
-            )
-
-            if missing_transition_keys:
-                missing_text = ", ".join(
-                    sorted(missing_transition_keys)
-                )
-                raise ValueError(
-                    f"Transition {index} is missing fields: "
-                    f"{missing_text}"
-                )
-
-            for key in cls.TRANSITION_KEYS:
-                if not isinstance(transition[key], str):
-                    raise ValueError(
-                        f"Transition {index}: "
-                        f"'{key}' must be a string."
-                    )
-
-        return True
 
     # ==================================================
     # OPEN JSON
@@ -631,32 +591,18 @@ class MainWindow(QMainWindow):
             return
 
         try:
-            with open(
-                file_path,
-                "r",
-                encoding="utf-8-sig",
-            ) as file:
-                data = json.load(file)
-
-            # Validate everything before changing the GUI.
-            self.validate_json_data(data)
+            machine = load_machine(file_path)
+            data = machine_to_dict(machine)
 
             # Update machine definition.
-            self.states_input.setText(
-                ", ".join(data["states"])
-            )
-
+            self.states_input.setText(", ".join(data["states"]))
             self.input_alphabet_input.setText(
                 ", ".join(data["input_alphabet"])
             )
-
             self.output_alphabet_input.setText(
                 ", ".join(data["output_alphabet"])
             )
-
-            self.initial_state_input.setText(
-                data["start_state"]
-            )
+            self.initial_state_input.setText(data["start_state"])
 
             # Input string is separate from machine definition.
             self.input_string.clear()
@@ -687,15 +633,11 @@ class MainWindow(QMainWindow):
                 "Machine configuration loaded successfully.",
             )
 
-        except json.JSONDecodeError as error:
-            self.set_status("Invalid JSON")
-
+        except MachineFileError as error:
+            self.set_status("JSON Load Error")
             self.show_error(
-                "JSON Syntax Error",
-                "Invalid JSON format.\n\n"
-                f"Line: {error.lineno}\n"
-                f"Column: {error.colno}\n"
-                f"Details: {error.msg}",
+                "Open Error",
+                f"Could not load JSON file:\n\n{error}",
             )
 
         except (OSError, ValueError, TypeError) as error:
