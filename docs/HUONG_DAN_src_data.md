@@ -4,7 +4,7 @@
 Các thư mục `src/data/`, `tests/`, `examples/`, `docs/` có cùng cấu trúc với repo gốc. Không cần cài thêm thư viện: chỉ dùng thư viện chuẩn Python.
 
 ## Kiểm tra
-Từ thư mục gốc repo: `python -m unittest tests.test_data -v` → phải báo `Ran 16 tests ... OK` (đã chạy trên Python 3.11, 3.12 và 3.13). Không dùng `unittest discover`, vì `tests/test_pyside.py` mở giao diện.
+Từ thư mục gốc repo: `python -m unittest tests.test_data -v` → phải báo `Ran 16 tests ... OK` (đã chạy đạt trên Python 3.11, 3.12 và 3.13; nhóm dùng 3.11.9). Không dùng `unittest discover`, vì `tests/test_pyside.py` mở giao diện.
 
 ## Định dạng JSON (theo mục 3.3 của báo cáo)
 Năm trường: `states`, `input_alphabet`, `output_alphabet`, `start_state`, `transitions`; mỗi cung có bốn khóa `from`, `input`, `to`, `output`. Trường thừa (ví dụ `input_string` do giao diện lưu kèm) được bỏ qua, không gây lỗi.
