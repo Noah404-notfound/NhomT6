@@ -12,7 +12,7 @@ Hàm chính:
 result = simulate(machine, input_symbols)
 ```
 
-- `machine`: đối tượng `Machine` (từ `src.data.models`), **đã được Validator của TV3 kiểm tra hợp lệ** (đạt V1–V5).
+- `machine`: đối tượng `Machine` (từ `src.data.models`), **đã được Validator của TV3 kiểm tra hợp lệ** (đạt V1–V6).
 - `input_symbols`:
   - Truyền `str` nếu mỗi ký hiệu đầu vào là 1 ký tự (ví dụ `"0110100"`, `""`).
   - Truyền `list[str]` (hoặc `Iterable[str]`) nếu mỗi token có nhiều ký tự (ví dụ `["tok1", "tok2"]`).
@@ -33,17 +33,17 @@ Nếu input có ký hiệu ngoài $\Sigma$, `result.output == ""`, `result.trace
 ## 3. Lưu ý khi đổ `trace` vào `MainWindow` (`src/gui/main_window.py`)
 
 Trong `src/gui/main_window.py`, bảng `self.trace_table` đang đặt thứ tự 5 cột là:
-`["Step", "Current State", "Input", "Output", "Next State"]`.
+`["Bước", "Trạng thái hiện tại", "Đầu vào", "Đầu ra", "Trạng thái kế tiếp"]`.
 
 Trong khi đó, mỗi phần tử `s: Step` có 5 thuộc tính:
 `s.step`, `s.current_state`, `s.input_symbol`, `s.next_state`, `s.output_symbol`.
 
 Vì vậy khi điền từng dòng vào `self.trace_table`, TV5 cần map đúng cột:
-- Cột 0 (`Step`): `str(s.step)`
-- Cột 1 (`Current State`): `s.current_state`
-- Cột 2 (`Input`): `s.input_symbol`
-- Cột 3 (`Output`): `s.output_symbol`
-- Cột 4 (`Next State`): `s.next_state`
+- Cột 0 (`Bước`): `str(s.step)`
+- Cột 1 (`Trạng thái hiện tại`): `s.current_state`
+- Cột 2 (`Đầu vào`): `s.input_symbol`
+- Cột 3 (`Đầu ra`): `s.output_symbol`
+- Cột 4 (`Trạng thái kế tiếp`): `s.next_state`
 
 Khi `not result.success`: vẫn hiển thị `result.trace` và `result.output` (output một phần) lên giao diện, đồng thời thông báo `result.error` và đánh dấu kết quả chưa hoàn tất (QU04).
 

@@ -32,13 +32,13 @@ class ValidationReport:
 
 # Public catalogue used by the GUI and documentation to list supported checks.
 SUPPORTED_RULES = {
-    "V1": "Q is non-empty and contains no duplicate state names.",
-    "V2": "Σ is non-empty and contains no duplicate input symbols.",
-    "V3": "Γ is non-empty and contains no duplicate output symbols.",
-    "V4": "The start state belongs to Q.",
-    "V5": "Every transition references states and symbols in the declared sets.",
-    "V6": "A state/input pair has at most one transition.",
-    "QU01": "Missing transitions for state/input pairs are reported as warnings.",
+    "V1": "Q không rỗng và không có tên trạng thái trùng nhau.",
+    "V2": "Σ không rỗng và không có ký hiệu đầu vào trùng nhau.",
+    "V3": "Γ không rỗng và không có ký hiệu đầu ra trùng nhau.",
+    "V4": "Trạng thái ban đầu thuộc Q.",
+    "V5": "Mọi chuyển trạng thái chỉ dùng trạng thái và ký hiệu đã khai báo.",
+    "V6": "Mỗi cặp (trạng thái, đầu vào) có tối đa một chuyển trạng thái.",
+    "QU01": "Cặp (trạng thái, đầu vào) thiếu chuyển trạng thái được báo cảnh báo.",
 }
 
 
@@ -50,12 +50,12 @@ class Validator:
         errors: list[ValidationIssue] = []
         warnings: list[ValidationIssue] = []
 
-        Validator._check_unique_nonempty(machine.states, "Q", "state", errors)
+        Validator._check_unique_nonempty(machine.states, "Q", "trạng thái", errors)
         Validator._check_unique_nonempty(
-            machine.input_alphabet, "Σ", "input symbol", errors
+            machine.input_alphabet, "Σ", "ký hiệu đầu vào", errors
         )
         Validator._check_unique_nonempty(
-            machine.output_alphabet, "Γ", "output symbol", errors
+            machine.output_alphabet, "Γ", "ký hiệu đầu ra", errors
         )
 
         states = set(machine.states)
@@ -64,7 +64,7 @@ class Validator:
 
         if machine.start_state not in states:
             errors.append(ValidationIssue(
-                "V4", f"V4: Start state '{machine.start_state}' is not in Q."
+                "V4", f"V4: Trạng thái ban đầu '{machine.start_state}' không thuộc Q."
             ))
 
         seen_pairs: set[tuple[str, str]] = set()
@@ -72,27 +72,27 @@ class Validator:
         for transition in all_transitions:
             if transition.from_state not in states:
                 errors.append(ValidationIssue(
-                    "V5", f"V5: Transition source '{transition.from_state}' is not in Q."
+                    "V5", f"V5: Trạng thái nguồn '{transition.from_state}' không thuộc Q."
                 ))
             if transition.to_state not in states:
                 errors.append(ValidationIssue(
-                    "V5", f"V5: Transition target '{transition.to_state}' is not in Q."
+                    "V5", f"V5: Trạng thái đích '{transition.to_state}' không thuộc Q."
                 ))
             if transition.input_symbol not in inputs:
                 errors.append(ValidationIssue(
-                    "V5", f"V5: Input symbol '{transition.input_symbol}' is not in Σ."
+                    "V5", f"V5: Ký hiệu đầu vào '{transition.input_symbol}' không thuộc Σ."
                 ))
             if transition.output_symbol not in outputs:
                 errors.append(ValidationIssue(
-                    "V5", f"V5: Output symbol '{transition.output_symbol}' is not in Γ."
+                    "V5", f"V5: Ký hiệu đầu ra '{transition.output_symbol}' không thuộc Γ."
                 ))
 
             key = (transition.from_state, transition.input_symbol)
             if key in seen_pairs:
                 errors.append(ValidationIssue(
                     "V6",
-                    "V6: Duplicate transition for "
-                    f"(state='{transition.from_state}', input='{transition.input_symbol}').",
+                    "V6: Chuyển trạng thái bị khai báo trùng cho "
+                    f"(trạng thái='{transition.from_state}', đầu vào='{transition.input_symbol}').",
                 ))
             seen_pairs.add(key)
 
@@ -106,7 +106,7 @@ class Validator:
             if missing:
                 rendered = ", ".join(f"({state}, {symbol})" for state, symbol in missing)
                 warnings.append(ValidationIssue(
-                    "QU01", f"QU01: Missing transitions for: {rendered}."
+                    "QU01", f"QU01: Thiếu chuyển trạng thái cho: {rendered}."
                 ))
 
         return ValidationReport(tuple(errors), tuple(warnings))
@@ -119,7 +119,7 @@ class Validator:
         if not values:
             errors.append(ValidationIssue(
                 f"V{ {'Q': 1, 'Σ': 2, 'Γ': 3}[set_name] }",
-                f"V{ {'Q': 1, 'Σ': 2, 'Γ': 3}[set_name] }: {set_name} must not be empty.",
+                f"V{ {'Q': 1, 'Σ': 2, 'Γ': 3}[set_name] }: {set_name} không được để trống.",
             ))
             return
         seen: set[str] = set()
@@ -133,6 +133,6 @@ class Validator:
             rule = {'Q': 1, 'Σ': 2, 'Γ': 3}[set_name]
             errors.append(ValidationIssue(
                 f"V{rule}",
-                f"V{rule}: Duplicate {item_name}(s) in {set_name}: {rendered}.",
+                f"V{rule}: Trùng {item_name} trong {set_name}: {rendered}.",
             ))
 

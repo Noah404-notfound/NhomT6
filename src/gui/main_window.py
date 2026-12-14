@@ -48,7 +48,13 @@ class MainWindow(QMainWindow):
         self.setMinimumSize(1100, 750)
         self.resize(1200, 850)
 
+        # Kết quả đang được xem từng bước (None: không ở chế độ từng bước).
+        self.step_result = None
+        self.step_index = 0
+        self.step_total = 0
+
         self.create_ui()
+        self.connect_step_reset()
         self.apply_theme()
 
     # ==================================================
@@ -70,6 +76,7 @@ class MainWindow(QMainWindow):
         root_layout.addWidget(scroll_area)
 
         content = QWidget()
+        content.setObjectName("content")
         scroll_area.setWidget(content)
 
         main_layout = QVBoxLayout(content)
@@ -94,7 +101,7 @@ class MainWindow(QMainWindow):
         header_layout.addLayout(title_layout)
         header_layout.addStretch()
 
-        self.status_label = QLabel("● Ready")
+        self.status_label = QLabel("● Sẵn sàng")
         self.status_label.setObjectName("statusLabel")
         header_layout.addWidget(self.status_label)
 
@@ -104,11 +111,11 @@ class MainWindow(QMainWindow):
         file_layout = QHBoxLayout()
         file_layout.setSpacing(10)
 
-        open_button = QPushButton("Open JSON")
+        open_button = QPushButton("Mở file JSON")
         open_button.setObjectName("secondaryButton")
         open_button.clicked.connect(self.open_json)
 
-        save_button = QPushButton("Save JSON")
+        save_button = QPushButton("Lưu file JSON")
         save_button.setObjectName("secondaryButton")
         save_button.clicked.connect(self.save_json)
 
@@ -119,7 +126,7 @@ class MainWindow(QMainWindow):
         main_layout.addLayout(file_layout)
 
         # MACHINE DEFINITION
-        machine_group = QGroupBox("01  |  MACHINE DEFINITION")
+        machine_group = QGroupBox("01  |  KHAI BÁO MÁY")
         machine_layout = QFormLayout(machine_group)
 
         machine_layout.setSpacing(12)
@@ -127,42 +134,42 @@ class MainWindow(QMainWindow):
 
         self.states_input = QLineEdit()
         self.states_input.setPlaceholderText(
-            "Example: q0, q1, q2"
+            "Ví dụ: q0, q1, q2"
         )
 
         self.input_alphabet_input = QLineEdit()
         self.input_alphabet_input.setPlaceholderText(
-            "Example: 0, 1"
+            "Ví dụ: 0, 1"
         )
 
         self.output_alphabet_input = QLineEdit()
         self.output_alphabet_input.setPlaceholderText(
-            "Example: A, B"
+            "Ví dụ: A, B"
         )
 
         self.initial_state_input = QLineEdit()
         self.initial_state_input.setPlaceholderText(
-            "Example: q0"
+            "Ví dụ: q0"
         )
 
-        machine_layout.addRow("States (Q)", self.states_input)
+        machine_layout.addRow("Tập trạng thái (Q)", self.states_input)
         machine_layout.addRow(
-            "Input Alphabet (Σ)",
+            "Bảng chữ cái đầu vào (Σ)",
             self.input_alphabet_input,
         )
         machine_layout.addRow(
-            "Output Alphabet (Γ)",
+            "Bảng chữ cái đầu ra (Γ)",
             self.output_alphabet_input,
         )
         machine_layout.addRow(
-            "Start State (q₀)",
+            "Trạng thái ban đầu (q₀)",
             self.initial_state_input,
         )
 
         main_layout.addWidget(machine_group)
 
         # TRANSITION TABLE
-        transition_group = QGroupBox("02  |  TRANSITION TABLE")
+        transition_group = QGroupBox("02  |  BẢNG CHUYỂN TRẠNG THÁI")
         transition_layout = QVBoxLayout(transition_group)
 
         transition_layout.setContentsMargins(16, 24, 16, 16)
@@ -170,10 +177,10 @@ class MainWindow(QMainWindow):
 
         self.transition_table = QTableWidget(0, 4)
         self.transition_table.setHorizontalHeaderLabels([
-            "From",
-            "Input",
-            "To",
-            "Output",
+            "Từ trạng thái",
+            "Đầu vào",
+            "Đến trạng thái",
+            "Đầu ra",
         ])
 
         self.configure_table(self.transition_table)
@@ -183,11 +190,11 @@ class MainWindow(QMainWindow):
 
         transition_buttons = QHBoxLayout()
 
-        add_row_button = QPushButton("+ Add Transition")
+        add_row_button = QPushButton("+ Thêm chuyển trạng thái")
         add_row_button.setObjectName("secondaryButton")
         add_row_button.clicked.connect(self.add_transition_row)
 
-        remove_row_button = QPushButton("Remove Selected")
+        remove_row_button = QPushButton("Xóa dòng đã chọn")
         remove_row_button.setObjectName("secondaryButton")
         remove_row_button.clicked.connect(
             self.remove_transition_row
@@ -201,13 +208,13 @@ class MainWindow(QMainWindow):
         main_layout.addWidget(transition_group)
 
         # INPUT STRING
-        input_group = QGroupBox("03  |  INPUT STRING")
+        input_group = QGroupBox("03  |  CHUỖI ĐẦU VÀO")
         input_layout = QVBoxLayout(input_group)
         input_layout.setContentsMargins(16, 24, 16, 16)
 
         self.input_string = QLineEdit()
         self.input_string.setPlaceholderText(
-            "Enter input string, for example: 0101"
+            "Nhập chuỗi đầu vào, ví dụ: 0101"
         )
 
         input_layout.addWidget(self.input_string)
@@ -217,37 +224,45 @@ class MainWindow(QMainWindow):
         action_layout = QHBoxLayout()
         action_layout.setSpacing(12)
 
-        self.validate_button = QPushButton("Validate")
+        self.validate_button = QPushButton("Kiểm tra")
         self.validate_button.setObjectName("validateButton")
         self.validate_button.setMinimumHeight(42)
         self.validate_button.clicked.connect(
             self.validate_machine
         )
 
-        self.simulate_button = QPushButton("Simulate")
+        self.simulate_button = QPushButton("Mô phỏng")
         self.simulate_button.setObjectName("simulateButton")
         self.simulate_button.setMinimumHeight(42)
         self.simulate_button.clicked.connect(
             self.simulate_machine
         )
 
+        self.step_button = QPushButton("Chạy từng bước")
+        self.step_button.setObjectName("stepButton")
+        self.step_button.setMinimumHeight(42)
+        self.step_button.clicked.connect(
+            self.simulate_step
+        )
+
         action_layout.addWidget(self.validate_button)
         action_layout.addWidget(self.simulate_button)
+        action_layout.addWidget(self.step_button)
 
         main_layout.addLayout(action_layout)
 
         # SIMULATION TRACE
-        trace_group = QGroupBox("04  |  SIMULATION TRACE")
+        trace_group = QGroupBox("04  |  BẢNG VẾT MÔ PHỎNG")
         trace_layout = QVBoxLayout(trace_group)
         trace_layout.setContentsMargins(16, 24, 16, 16)
 
         self.trace_table = QTableWidget(0, 5)
         self.trace_table.setHorizontalHeaderLabels([
-            "Step",
-            "Current State",
-            "Input",
-            "Output",
-            "Next State",
+            "Bước",
+            "Trạng thái hiện tại",
+            "Đầu vào",
+            "Đầu ra",
+            "Trạng thái kế tiếp",
         ])
 
         self.configure_table(self.trace_table)
@@ -257,14 +272,14 @@ class MainWindow(QMainWindow):
         main_layout.addWidget(trace_group)
 
         # FINAL OUTPUT
-        output_group = QGroupBox("05  |  FINAL OUTPUT")
+        output_group = QGroupBox("05  |  KẾT QUẢ ĐẦU RA")
         output_layout = QVBoxLayout(output_group)
         output_layout.setContentsMargins(16, 24, 16, 16)
 
         self.output_display = QPlainTextEdit()
         self.output_display.setReadOnly(True)
         self.output_display.setPlaceholderText(
-            "Simulation output will appear here..."
+            "Kết quả mô phỏng sẽ hiển thị ở đây..."
         )
         self.output_display.setMaximumHeight(90)
 
@@ -335,20 +350,20 @@ class MainWindow(QMainWindow):
             self.transition_table.item(row, 0)
         )
 
-        self.set_status("Transition Added")
+        self.set_status("Đã thêm chuyển trạng thái")
 
     def remove_transition_row(self):
         row = self.transition_table.currentRow()
 
         if row < 0:
             self.show_warning(
-                "Warning",
-                "Please select a transition row to remove.",
+                "Cảnh báo",
+                "Vui lòng chọn dòng chuyển trạng thái cần xóa.",
             )
             return
 
         self.transition_table.removeRow(row)
-        self.set_status("Transition Removed")
+        self.set_status("Đã xóa chuyển trạng thái")
 
     # ==================================================
     # PARSE AND GET MACHINE DATA
@@ -413,38 +428,38 @@ class MainWindow(QMainWindow):
             machine = machine_from_dict(self.get_machine_data())
             report = Validator.validate(machine)
         except Exception as exc:
-            self.set_status("Validation Error")
+            self.set_status("Lỗi kiểm tra")
             self.show_error(
-                "Validation Error",
-                f"Could not build or validate the machine:\n{exc}",
+                "Lỗi kiểm tra",
+                f"Không thể tạo hoặc kiểm tra máy:\n{exc}",
             )
             return False
 
         if report.errors:
-            self.set_status("Validation Failed")
+            self.set_status("Kiểm tra không đạt")
             messages = "\n".join(issue.message for issue in report.errors)
 
             if report.warnings:
-                messages += "\n\nWarnings:\n" + "\n".join(
+                messages += "\n\nCảnh báo:\n" + "\n".join(
                     issue.message for issue in report.warnings
                 )
 
-            self.show_error("Machine Validation Failed", messages)
+            self.show_error("Máy không hợp lệ", messages)
             return False
 
         if report.warnings:
-            self.set_status("Valid With Warnings")
+            self.set_status("Hợp lệ nhưng có cảnh báo")
             messages = "\n".join(issue.message for issue in report.warnings)
             self.show_warning(
-                "Validation Warnings",
-                "The machine passed formal validation, "
-                "but has completeness warnings:\n\n" + messages,
+                "Cảnh báo kiểm tra",
+                "Máy đã vượt qua kiểm tra hợp lệ, "
+                "nhưng chưa đầy đủ:\n\n" + messages,
             )
         else:
-            self.set_status("Validation Passed")
+            self.set_status("Kiểm tra đạt")
             self.show_info(
-                "Validation Successful",
-                "The Mealy machine passed all validation checks.",
+                "Kiểm tra thành công",
+                "Máy Mealy đã vượt qua tất cả các bước kiểm tra.",
             )
 
         return True
@@ -454,88 +469,189 @@ class MainWindow(QMainWindow):
     # ==================================================
 
     def simulate_machine(self):
-        """Run simulation using the shared TV3 and TV4 modules."""
+        """Mô phỏng toàn bộ chuỗi đầu vào trong một lần."""
 
+        self.reset_stepping()
         self.trace_table.setRowCount(0)
         self.output_display.clear()
 
         try:
-            machine = machine_from_dict(self.get_machine_data())
-            report = Validator.validate(machine)
-
-            if report.errors:
-                self.set_status("Simulation Blocked")
-                messages = "\n".join(issue.message for issue in report.errors)
-                self.show_error(
-                    "Invalid Mealy Machine",
-                    "Simulation cannot start because validation failed:\n\n"
-                    + messages,
-                )
+            result = self.run_simulation()
+            if result is None:
                 return
 
-            if report.warnings:
-                warning_messages = "\n".join(
-                    issue.message for issue in report.warnings
-                )
-                self.show_warning(
-                    "Validation Warnings",
-                    "The machine has incomplete transitions. "
-                    "Simulation will continue and may stop if a missing "
-                    "transition is reached.\n\n" + warning_messages,
-                )
-
-            # Current GUI input format supports single-character symbols.
-            input_symbols = self.input_string.text().strip()
-            result = simulate(machine, input_symbols)
-
-            # Display all completed steps, including partial traces on failure.
+            # Hiển thị mọi bước đã chạy, kể cả khi dừng giữa chừng.
             for step in result.trace:
-                row = self.trace_table.rowCount()
-                self.trace_table.insertRow(row)
+                self.append_trace_row(step)
 
-                values = [
-                    str(step.step),
-                    step.current_state,
-                    step.input_symbol,
-                    step.output_symbol,
-                    step.next_state,
-                ]
-
-                for column, value in enumerate(values):
-                    self.trace_table.setItem(
-                        row,
-                        column,
-                        QTableWidgetItem(str(value)),
-                    )
-
-            self.output_display.setPlainText(
-                f"Output: {result.output}\n"
-                f"Final State: {result.final_state}"
-            )
-
-            if result.success:
-                self.set_status("Simulation Completed")
-                self.show_info(
-                    "Simulation Successful",
-                    "Simulation completed successfully.\n\n"
-                    f"Output: {result.output}\n"
-                    f"Final State: {result.final_state}",
-                )
-            else:
-                self.set_status("Simulation Incomplete")
-                self.show_error(
-                    "Simulation Failed",
-                    f"{result.error}\n\n"
-                    f"Partial output: {result.output}\n"
-                    f"Current state: {result.final_state}",
-                )
+            self.finish_simulation(result)
 
         except Exception as exc:
-            self.set_status("Simulation Error")
+            self.show_unexpected_error(exc)
+
+    def simulate_step(self):
+        """Mỗi lần bấm nút thực hiện thêm một bước mô phỏng."""
+
+        try:
+            if self.step_result is None:
+                # Lần bấm đầu tiên: kiểm tra máy và chuẩn bị các bước.
+                self.trace_table.setRowCount(0)
+                self.output_display.clear()
+
+                result = self.run_simulation()
+                if result is None:
+                    return
+
+                self.step_result = result
+                self.step_index = 0
+                self.step_total = len(self.input_string.text().strip())
+
+            result = self.step_result
+
+            added_row = self.step_index < len(result.trace)
+
+            if added_row:
+                step = result.trace[self.step_index]
+                self.step_index += 1
+                self.append_trace_row(step)
+
+                row = self.trace_table.rowCount() - 1
+                self.trace_table.selectRow(row)
+                self.trace_table.scrollToItem(self.trace_table.item(row, 0))
+
+                output = "".join(
+                    item.output_symbol
+                    for item in result.trace[:self.step_index]
+                )
+                self.output_display.setPlainText(
+                    f"Đầu ra: {output}\n"
+                    f"Trạng thái hiện tại: {step.next_state}"
+                )
+
+            # Nếu chuỗi bị dừng giữa chừng, lỗi được báo ở lần bấm kế tiếp.
+            if self.step_index < len(result.trace) or (
+                added_row and not result.success
+            ):
+                self.step_button.setText("Bước tiếp theo")
+                self.set_status(
+                    f"Đã chạy bước {self.step_index}/{self.step_total}"
+                )
+            else:
+                # Hết bước: báo kết quả, lần bấm sau sẽ chạy lại từ đầu.
+                self.end_stepping()
+                self.finish_simulation(result)
+
+        except Exception as exc:
+            self.reset_stepping()
+            self.show_unexpected_error(exc)
+
+    def run_simulation(self):
+        """Kiểm tra máy rồi mô phỏng; trả về None nếu máy không hợp lệ."""
+
+        machine = machine_from_dict(self.get_machine_data())
+        report = Validator.validate(machine)
+
+        if report.errors:
+            self.set_status("Không thể mô phỏng")
+            messages = "\n".join(issue.message for issue in report.errors)
             self.show_error(
-                "Simulation Error",
-                f"An unexpected error occurred:\n{exc}",
+                "Máy Mealy không hợp lệ",
+                "Không thể bắt đầu mô phỏng vì máy không hợp lệ:\n\n"
+                + messages,
             )
+            return None
+
+        if report.warnings:
+            warning_messages = "\n".join(
+                issue.message for issue in report.warnings
+            )
+            self.show_warning(
+                "Cảnh báo kiểm tra",
+                "Máy còn thiếu một số chuyển trạng thái. "
+                "Quá trình mô phỏng vẫn tiếp tục và có thể dừng nếu gặp "
+                "chuyển trạng thái bị thiếu.\n\n" + warning_messages,
+            )
+
+        # Giao diện hiện coi mỗi ký tự là một ký hiệu đầu vào.
+        input_symbols = self.input_string.text().strip()
+        return simulate(machine, input_symbols)
+
+    def append_trace_row(self, step):
+        row = self.trace_table.rowCount()
+        self.trace_table.insertRow(row)
+
+        values = [
+            step.step,
+            step.current_state,
+            step.input_symbol,
+            step.output_symbol,
+            step.next_state,
+        ]
+
+        for column, value in enumerate(values):
+            self.trace_table.setItem(
+                row,
+                column,
+                QTableWidgetItem(str(value)),
+            )
+
+    def finish_simulation(self, result):
+        self.output_display.setPlainText(
+            f"Đầu ra: {result.output}\n"
+            f"Trạng thái cuối: {result.final_state}"
+        )
+
+        if result.success:
+            self.set_status("Mô phỏng hoàn tất")
+            self.show_info(
+                "Mô phỏng thành công",
+                "Đã mô phỏng xong.\n\n"
+                f"Đầu ra: {result.output}\n"
+                f"Trạng thái cuối: {result.final_state}",
+            )
+        else:
+            self.set_status("Mô phỏng chưa hoàn tất")
+            self.show_error(
+                "Mô phỏng thất bại",
+                f"{result.error}\n\n"
+                f"Đầu ra một phần: {result.output}\n"
+                f"Trạng thái hiện tại: {result.final_state}",
+            )
+
+    def show_unexpected_error(self, exc):
+        self.set_status("Lỗi mô phỏng")
+        self.show_error(
+            "Lỗi mô phỏng",
+            f"Đã xảy ra lỗi ngoài dự kiến:\n{exc}",
+        )
+
+    def connect_step_reset(self):
+        """Sửa máy hoặc chuỗi đầu vào thì phải chạy từng bước lại từ đầu."""
+        for line_edit in (
+            self.states_input,
+            self.input_alphabet_input,
+            self.output_alphabet_input,
+            self.initial_state_input,
+            self.input_string,
+        ):
+            line_edit.textChanged.connect(self.reset_stepping)
+
+        self.transition_table.itemChanged.connect(self.reset_stepping)
+        model = self.transition_table.model()
+        model.rowsInserted.connect(self.reset_stepping)
+        model.rowsRemoved.connect(self.reset_stepping)
+
+    def end_stepping(self):
+        self.step_result = None
+        self.step_button.setText("Chạy từng bước")
+
+    def reset_stepping(self, *_):
+        if self.step_result is None:
+            return
+        self.end_stepping()
+        self.trace_table.setRowCount(0)
+        self.output_display.clear()
+        self.set_status("Sẵn sàng")
 
     # ==================================================
     # SAVE JSON
@@ -544,9 +660,9 @@ class MainWindow(QMainWindow):
     def save_json(self):
         file_path, _ = QFileDialog.getSaveFileName(
             self,
-            "Save Machine Configuration",
+            "Lưu cấu hình máy",
             "",
-            "JSON Files (*.json)",
+            "File JSON (*.json)",
         )
 
         if not file_path:
@@ -559,19 +675,19 @@ class MainWindow(QMainWindow):
             machine = machine_from_dict(self.get_machine_data())
             save_machine(machine, file_path)
 
-            self.set_status("JSON Saved")
+            self.set_status("Đã lưu file JSON")
 
             self.show_info(
-                "Success",
-                "Machine configuration saved successfully.\n\n"
-                f"File: {file_path}",
+                "Thành công",
+                "Đã lưu cấu hình máy thành công.\n\n"
+                f"Đường dẫn: {file_path}",
             )
 
         except (MachineFileError, OSError, TypeError, ValueError) as error:
-            self.set_status("Save Error")
+            self.set_status("Lỗi lưu file")
             self.show_error(
-                "Save Error",
-                f"Could not save file:\n{error}",
+                "Lỗi lưu file",
+                f"Không thể lưu file:\n{error}",
             )
 
     # ==================================================
@@ -581,9 +697,9 @@ class MainWindow(QMainWindow):
     def open_json(self):
         file_path, _ = QFileDialog.getOpenFileName(
             self,
-            "Open Machine Configuration",
+            "Mở cấu hình máy",
             "",
-            "JSON Files (*.json)",
+            "File JSON (*.json)",
         )
 
         if not file_path:
@@ -624,25 +740,25 @@ class MainWindow(QMainWindow):
             self.trace_table.setRowCount(0)
             self.output_display.clear()
 
-            self.set_status("JSON Loaded")
+            self.set_status("Đã mở file JSON")
 
             self.show_info(
-                "Success",
-                "Machine configuration loaded successfully.",
+                "Thành công",
+                "Đã mở cấu hình máy thành công.",
             )
 
         except MachineFileError as error:
-            self.set_status("JSON Load Error")
+            self.set_status("Lỗi đọc file JSON")
             self.show_error(
-                "Open Error",
-                f"Could not load JSON file:\n\n{error}",
+                "Lỗi mở file",
+                f"Không thể mở file JSON:\n\n{error}",
             )
 
         except (OSError, ValueError, TypeError) as error:
-            self.set_status("JSON Load Error")
+            self.set_status("Lỗi đọc file JSON")
             self.show_error(
-                "Open Error",
-                f"Could not load JSON file:\n\n{error}",
+                "Lỗi mở file",
+                f"Không thể mở file JSON:\n\n{error}",
             )
 
     # ==================================================
@@ -776,6 +892,18 @@ class MainWindow(QMainWindow):
 
             QPushButton#simulateButton:hover {
                 background-color: #3B82F6;
+            }
+
+            QPushButton#stepButton {
+                background-color: #7C3AED;
+            }
+
+            QPushButton#stepButton:hover {
+                background-color: #8B5CF6;
+            }
+
+            QWidget#content {
+                background-color: #0F172A;
             }
 
             QScrollArea {

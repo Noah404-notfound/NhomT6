@@ -26,15 +26,23 @@ Kiểm tra khả năng tạo giao diện PySide6, xử lý dữ liệu Mealy Mac
 | TC08 | Từ chối transition thiếu trường bắt buộc | Data |
 | TC09 | GUI từ chối dữ liệu đầu vào bắt buộc bị bỏ trống | GUI Validation |
 | TC10 | GUI từ chối ô output trong transition bị bỏ trống | GUI Validation |
+| TC11 | GUI cảnh báo khi máy thiếu chuyển trạng thái | GUI Validation |
+| TC12 | GUI thông báo thành công khi máy đầy đủ | GUI Validation |
+| TC13 | Mỗi lần bấm Chạy từng bước thêm một bước | GUI Step |
+| TC14 | Kết thúc đúng ở bước cuối | GUI Step |
+| TC15 | Sửa chuỗi đầu vào đặt lại chế độ từng bước | GUI Step |
+| TC16 | Báo thiếu chuyển trạng thái ở lần bấm kế tiếp | GUI Step |
+| TC17 | Báo ngay ký hiệu đầu vào không hợp lệ | GUI Step |
+| TC18 | Nút Mô phỏng hủy chế độ từng bước | GUI Step |
 
-**Lưu ý:** TC01–TC10 là các trường hợp kiểm thử liên quan đến GUI và Data API. Bảng kết quả tổng hợp bên dưới bao gồm toàn bộ 32 test của dự án, bao gồm cả Simulator và PySide6 GUI.
+**Lưu ý:** TC01–TC18 là các trường hợp kiểm thử liên quan đến GUI và Data API. Bảng kết quả tổng hợp bên dưới bao gồm toàn bộ 49 test của dự án, bao gồm cả Validator, Simulator và PySide6 GUI.
 
 ## 4. Kết quả kiểm thử
 
 Kết quả chạy toàn bộ test suite:
 
 ```text
-Ran 32 tests in 0.152s
+Ran 49 tests
 
 OK
 ```
@@ -42,10 +50,12 @@ OK
 | Nhóm kiểm thử | Số lượng | Passed | Failed |
 |---|---:|---:|---:|
 | Data | 15 | 15 | 0 |
+| Validator | 9 | 9 | 0 |
 | Simulator | 6 | 6 | 0 |
-| GUI Validation | 10 | 10 | 0 |
+| GUI Validation | 12 | 12 | 0 |
+| GUI Step | 6 | 6 | 0 |
 | PySide6 GUI | 1 | 1 | 0 |
-| **Tổng cộng** | **32** | **32** | **0** |
+| **Tổng cộng** | **49** | **49** | **0** |
 
 ## 5. Lệnh thực thi
 
@@ -56,13 +66,14 @@ python -m unittest discover -s tests -v
 ## 6. Nhận xét
 
 - Các test Data xác nhận việc đọc, kiểm tra cấu trúc và xử lý JSON theo schema dùng chung.
+- Các test Validator xác nhận các luật V1–V6 và cảnh báo thiếu chuyển trạng thái QU01.
 - Các test Simulator xác nhận những trường hợp mô phỏng đầu vào, xử lý ký hiệu không hợp lệ và transition bị thiếu.
 - Các test GUI Validation xác nhận dữ liệu đầu vào được kiểm tra trước khi xử lý.
 - Test PySide6 xác nhận cửa sổ GUI có thể được khởi tạo trong chế độ offscreen.
-- Toàn bộ 32 test đều vượt qua.
+- Toàn bộ 49 test đều vượt qua.
 
 ## 7. Giới hạn kiểm thử
 
-- Chưa có bộ test tự động bao phủ đầy đủ thao tác tương tác Open JSON, Save JSON, Validate và Simulate trên GUI.
+- Chưa có bộ test tự động bao phủ đầy đủ thao tác tương tác Open JSON, Save JSON, Simulate trên GUI.
 - Chưa kiểm thử tự động toàn bộ luồng đầu-cuối từ nhập dữ liệu trên giao diện đến kết quả mô phỏng.
 - Kết quả kiểm thử GUI offscreen không thay thế việc kiểm tra giao diện thực tế trên môi trường desktop.

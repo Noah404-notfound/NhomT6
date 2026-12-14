@@ -20,7 +20,7 @@ t = m.find("q0", "1")      # Transition hoặc None nếu thiếu cung; O(1) tru
 
 ## Lưu ý khi viết Validator / Simulator
 - `Machine.states`, `input_alphabet`, `output_alphabet` là **list** (giữ nguyên để Validator phát hiện trùng – V1). Simulator nên dựng `set(m.input_alphabet)` **một lần trước vòng lặp** nếu cần kiểm tra ký hiệu ∈ Σ, để mỗi bước vẫn O(1).
-- Cung khai báo trùng khóa `(from, input)` KHÔNG bị ghi đè: cung đầu nằm trong `m.transitions`, các cung sau nằm trong `m.duplicates` → Validator báo V4 từ `m.duplicates`.
+- Cung khai báo trùng khóa `(from, input)` KHÔNG bị ghi đè: cung đầu nằm trong `m.transitions`, các cung sau nằm trong `m.duplicates` → Validator báo V6 từ `m.duplicates`.
 - `load_machine` không kiểm tra V1–V6 (ví dụ máy thiếu transition vẫn nạp được, xem `examples/mealy_thieu.json`).
 - `SimulationResult.success = False` và `error` có nội dung khi mô phỏng dừng giữa chừng (thiếu cung theo QU04). Trường `Step.step` do Simulator đặt; báo cáo đánh số từ 1 (như bảng 2.2.2), nên Simulator cũng nên đánh số từ 1.
 - `examples/expected_outputs.json`: kết quả mong đợi tính tay của các máy mẫu, dùng làm dữ liệu cho bộ test và đối chiếu JFLAP. Kịch bản U8 (ký hiệu ngoài Σ) giả định chương trình **kiểm tra input trước khi chạy** (không chạy bước nào, không có output); nếu Simulator làm khác thì sửa U8.

@@ -10,6 +10,35 @@ from pathlib import Path
 
 from .models import Machine, Transition
 
+# Bản dịch thông báo lỗi của thư viện json (mặc định là tiếng Anh).
+JSON_ERRORS = {
+    "Expecting value": "thiếu giá trị hoặc giá trị không hợp lệ",
+    "Expecting property name enclosed in double quotes": "tên trường phải đặt trong dấu nháy kép (hoặc thừa dấu phẩy)",
+    "Expecting ',' delimiter": "thiếu dấu ','",
+    "Expecting ':' delimiter": "thiếu dấu ':'",
+    "Extra data": "thừa dữ liệu",
+    "Unterminated string starting at": "chuỗi thiếu dấu nháy kép đóng",
+    "Invalid control character at": "có ký tự điều khiển không hợp lệ trong chuỗi",
+    "Invalid \\escape": "ký tự thoát '\\' không hợp lệ",
+    "Invalid \\uXXXX escape": "mã thoát \\uXXXX không hợp lệ",
+    "Illegal trailing comma before end of object": "thừa dấu phẩy trước '}'",
+    "Illegal trailing comma before end of array": "thừa dấu phẩy trước ']'",
+}
+
+
+def _os_error_reason(e: Exception) -> str:
+    """Nguyên nhân lỗi đọc/ghi file bằng tiếng Việt."""
+    if isinstance(e, UnicodeDecodeError):
+        return "file không phải văn bản UTF-8"
+    if isinstance(e, PermissionError):
+        return "không có quyền truy cập (hoặc file đang bị khóa)"
+    if isinstance(e, FileNotFoundError):
+        return "đường dẫn không tồn tại"
+    if isinstance(e, IsADirectoryError):
+        return "đường dẫn là một thư mục"
+    return f"lỗi hệ thống (mã {getattr(e, 'errno', None)})"
+
+
 LIST_FIELDS = ("states", "input_alphabet", "output_alphabet")
 TRANSITION_FIELDS = ("from", "input", "to", "output")
 
@@ -46,7 +75,7 @@ def machine_from_dict(data: object) -> Machine:
 
     machine = Machine(start_state=data["start_state"], **lists)
     for i, item in enumerate(data["transitions"], start=1):
-        where = f"transitions, cung thứ {i}"
+        where = f"Trường 'transitions', cung thứ {i}"
         if not isinstance(item, dict):
             raise MachineFileError(f"{where}: phải là đối tượng có bốn trường from, input, to, output.")
         for name in TRANSITION_FIELDS:
@@ -82,11 +111,11 @@ def load_machine(path: str | Path) -> Machine:
         # utf-8-sig: vẫn đọc được file có BOM (Notepad trên Windows thường thêm BOM khi lưu UTF-8)
         text = path.read_text(encoding="utf-8-sig")
     except (OSError, UnicodeDecodeError) as e:
-        raise MachineFileError(f"Không đọc được file {path}: {e}") from e
+        raise MachineFileError(f"Không đọc được file {path}: {_os_error_reason(e)}") from e
     try:
         data = json.loads(text)
     except json.JSONDecodeError as e:
-        raise MachineFileError(f"File không phải JSON hợp lệ (dòng {e.lineno}, cột {e.colno}): {e.msg}") from e
+        raise MachineFileError(f"File không phải JSON hợp lệ (dòng {e.lineno}, cột {e.colno}): {JSON_ERRORS.get(e.msg, 'sai cú pháp')}") from e
     except RecursionError as e:  # JSON lồng quá sâu làm bộ phân tích vượt giới hạn đệ quy
         raise MachineFileError("File JSON lồng quá sâu, không thể phân tích.") from e
     return machine_from_dict(data)
@@ -98,4 +127,4 @@ def save_machine(machine: Machine, path: str | Path) -> None:
     try:
         path.write_text(json.dumps(machine_to_dict(machine), ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     except OSError as e:
-        raise MachineFileError(f"Không ghi được file {path}: {e}") from e
+        raise MachineFileError(f"Không ghi được file {path}: {_os_error_reason(e)}") from e

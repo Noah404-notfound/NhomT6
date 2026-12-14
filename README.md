@@ -11,7 +11,7 @@ Dự án hỗ trợ:
 - Thiết lập trạng thái ban đầu.
 - Khai báo các chuyển trạng thái và ký hiệu đầu ra.
 - Kiểm tra tính hợp lệ của máy Mealy.
-- Mô phỏng chuỗi đầu vào.
+- Mô phỏng chuỗi đầu vào (toàn bộ một lần hoặc từng bước).
 - Hiển thị kết quả và quá trình chuyển trạng thái (Simulation Trace).
 - Lưu và mở cấu hình máy Mealy bằng JSON.
 
@@ -175,7 +175,7 @@ Sử dụng `python -m src.gui.main` để Python nhận diện đúng cấu tr�
 
 ### 7.3. Kiểm tra dữ liệu
 
-Chức năng Validate thực hiện kiểm tra tính hợp lệ của dữ liệu máy Mealy trước khi mô phỏng.
+Chức năng **Kiểm tra** thực hiện kiểm tra tính hợp lệ của dữ liệu máy Mealy trước khi mô phỏng.
 
 ### 7.4. Mô phỏng
 
@@ -185,7 +185,12 @@ Chức năng Validate thực hiện kiểm tra tính hợp lệ của dữ liệ
 - Hiển thị trạng thái cuối cùng.
 - Hiển thị bảng truy vết các bước chuyển trạng thái.
 
-Lưu ý: Ô `Input String` trên giao diện hiện coi mỗi ký tự trong chuỗi là một ký hiệu đầu vào (1 ký tự/bước). Nếu gọi trực tiếp API `simulate(machine, input_symbols)` trong `src.simulator`, hàm hỗ trợ truyền danh sách token nhiều ký tự (`list[str]`).
+Có hai cách mô phỏng:
+
+- **Mô phỏng:** chạy toàn bộ chuỗi đầu vào trong một lần.
+- **Chạy từng bước:** lần bấm đầu kiểm tra máy và chạy bước 1, sau đó nút đổi thành **Bước tiếp theo**. Mỗi lần bấm thêm một dòng vào bảng vết và cập nhật đầu ra, trạng thái hiện tại. Nếu thiếu chuyển trạng thái, lỗi được báo khi chạy đến chỗ thiếu. Sửa máy hoặc chuỗi đầu vào giữa chừng sẽ đặt lại chế độ từng bước.
+
+Lưu ý: Ô `Chuỗi đầu vào` trên giao diện hiện coi mỗi ký tự trong chuỗi là một ký hiệu đầu vào (1 ký tự/bước). Nếu gọi trực tiếp API `simulate(machine, input_symbols)` trong `src.simulator`, hàm hỗ trợ truyền danh sách token nhiều ký tự (`list[str]`).
 
 ### 7.5. Lưu và mở JSON
 

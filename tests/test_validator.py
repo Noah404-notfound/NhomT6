@@ -82,10 +82,10 @@ class TestValidator(unittest.TestCase):
 
     def test_v5_transition_symbols_and_states_must_be_declared(self):
         cases = [
-            ("from", "qx", "Transition source 'qx' is not in Q"),
-            ("to", "qy", "Transition target 'qy' is not in Q"),
-            ("input", "x", "Input symbol 'x' is not in Σ"),
-            ("output", "Z", "Output symbol 'Z' is not in Γ"),
+            ("from", "qx", "Trạng thái nguồn 'qx' không thuộc Q"),
+            ("to", "qy", "Trạng thái đích 'qy' không thuộc Q"),
+            ("input", "x", "Ký hiệu đầu vào 'x' không thuộc Σ"),
+            ("output", "Z", "Ký hiệu đầu ra 'Z' không thuộc Γ"),
         ]
         for key, bad_value, expected_msg in cases:
             with self.subTest(field=key):

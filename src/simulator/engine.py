@@ -28,7 +28,7 @@ def simulate(machine: Machine, input_symbols: Iterable[str]) -> SimulationResult
                 trace=[],
                 success=False,
                 error=(
-                    f"Ký hiệu input {symbol!r} không thuộc bảng chữ cái "
+                    f"Ký hiệu đầu vào {symbol!r} không thuộc bảng chữ cái "
                     f"(vị trí {position})."
                 ),
             )
@@ -46,8 +46,8 @@ def simulate(machine: Machine, input_symbols: Iterable[str]) -> SimulationResult
                 trace=trace,
                 success=False,
                 error=(
-                    f"Thiếu transition ở bước {step_number}, "
-                    f"trạng thái {current_state!r}, ký hiệu input {symbol!r}."
+                    f"Thiếu chuyển trạng thái ở bước {step_number}, "
+                    f"trạng thái {current_state!r}, ký hiệu đầu vào {symbol!r}."
                 ),
             )
 
