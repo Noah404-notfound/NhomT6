@@ -197,6 +197,21 @@ Lưu ý: Ô `Chuỗi đầu vào` trên giao diện hiện coi mỗi ký tự tr
 - Lưu cấu hình máy Mealy thành file JSON.
 - Mở cấu hình máy Mealy từ file JSON.
 
+#### Nạp file demo
+
+1. Bấm **Mở file JSON**, vào thư mục `examples/` và chọn một file trong bảng dưới.
+2. Nhập chuỗi đầu vào.
+3. Bấm **Mô phỏng** hoặc **Chạy từng bước**.
+
+| File | Máy | Chuỗi thử | Kết quả mong đợi |
+|---|---|---|---|
+| `mealy_sample.json` | Phát hiện cạnh lên | `0110100` | `0100100` |
+| `mealy_adder.json` | Bộ cộng nhị phân nối tiếp | `dcaa` | `0010` |
+| `mealy_parity.json` | Chẵn lẻ tích lũy | `1101` | `1001` |
+| `mealy_seq101.json` | Phát hiện chuỗi 101 | `1010111` | `0010100` |
+| `mealy_ung_dung.json` | Máy bán nước tự động | `ab` | `xN` |
+| `mealy_thieu.json` | Máy thiếu chuyển trạng thái | `01` | Đầu ra một phần `1`, báo lỗi ở bước 2 |
+
 ## 8. Định dạng dữ liệu JSON
 
 Dữ liệu máy Mealy được lưu theo schema thống nhất của module Data.
@@ -375,3 +390,7 @@ Quy trình làm việc cơ bản:
 ## 12. Tài liệu liên quan
 
 Các tài liệu bổ sung được lưu trong thư mục `docs/`, bao gồm báo cáo kiểm thử và các tài liệu phục vụ quá trình phát triển dự án.
+
+- [Thư viện sử dụng và phần nhóm tự cài đặt](docs/thu_vien_va_phan_tu_cai_dat.md)
+- [Nhật ký lỗi tích hợp](docs/nhat_ky_loi_tich_hop.md)
+- [Ảnh chụp các chức năng](docs/ANH_CHUP.md)
