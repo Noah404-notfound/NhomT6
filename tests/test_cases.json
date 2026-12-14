@@ -1,0 +1,1431 @@
+{
+ "cases": [
+  {
+   "id": "VAL01",
+   "group": "validator",
+   "desc": "Máy hợp lệ, đầy đủ cung",
+   "machine": "mealy_sample.json",
+   "expected": {
+    "errors": [],
+    "warnings": []
+   }
+  },
+  {
+   "id": "VAL02",
+   "group": "validator",
+   "desc": "Trạng thái bắt đầu không thuộc Q",
+   "machine": {
+    "states": [
+     "q0",
+     "q1"
+    ],
+    "input_alphabet": [
+     "0",
+     "1"
+    ],
+    "output_alphabet": [
+     "0",
+     "1"
+    ],
+    "start_state": "q9",
+    "transitions": [
+     {
+      "from": "q0",
+      "input": "0",
+      "to": "q0",
+      "output": "0"
+     },
+     {
+      "from": "q0",
+      "input": "1",
+      "to": "q1",
+      "output": "1"
+     },
+     {
+      "from": "q1",
+      "input": "0",
+      "to": "q0",
+      "output": "0"
+     },
+     {
+      "from": "q1",
+      "input": "1",
+      "to": "q1",
+      "output": "0"
+     }
+    ]
+   },
+   "expected": {
+    "errors": [
+     "V3"
+    ],
+    "warnings": []
+   }
+  },
+  {
+   "id": "VAL03",
+   "group": "validator",
+   "desc": "Trạng thái bắt đầu để trống",
+   "machine": {
+    "states": [
+     "q0",
+     "q1"
+    ],
+    "input_alphabet": [
+     "0",
+     "1"
+    ],
+    "output_alphabet": [
+     "0",
+     "1"
+    ],
+    "start_state": "",
+    "transitions": [
+     {
+      "from": "q0",
+      "input": "0",
+      "to": "q0",
+      "output": "0"
+     },
+     {
+      "from": "q0",
+      "input": "1",
+      "to": "q1",
+      "output": "1"
+     },
+     {
+      "from": "q1",
+      "input": "0",
+      "to": "q0",
+      "output": "0"
+     },
+     {
+      "from": "q1",
+      "input": "1",
+      "to": "q1",
+      "output": "0"
+     }
+    ]
+   },
+   "expected": {
+    "errors": [
+     "V3"
+    ],
+    "warnings": []
+   }
+  },
+  {
+   "id": "VAL04",
+   "group": "validator",
+   "desc": "Hai cung trùng cặp (q0,0)",
+   "machine": {
+    "states": [
+     "q0",
+     "q1"
+    ],
+    "input_alphabet": [
+     "0",
+     "1"
+    ],
+    "output_alphabet": [
+     "0",
+     "1"
+    ],
+    "start_state": "q0",
+    "transitions": [
+     {
+      "from": "q0",
+      "input": "0",
+      "to": "q0",
+      "output": "0"
+     },
+     {
+      "from": "q0",
+      "input": "1",
+      "to": "q1",
+      "output": "1"
+     },
+     {
+      "from": "q1",
+      "input": "0",
+      "to": "q0",
+      "output": "0"
+     },
+     {
+      "from": "q1",
+      "input": "1",
+      "to": "q1",
+      "output": "0"
+     },
+     {
+      "from": "q0",
+      "input": "0",
+      "to": "q1",
+      "output": "1"
+     }
+    ]
+   },
+   "expected": {
+    "errors": [
+     "V4"
+    ],
+    "warnings": []
+   }
+  },
+  {
+   "id": "VAL05",
+   "group": "validator",
+   "desc": "Ký hiệu input của cung ngoài Σ",
+   "machine": {
+    "states": [
+     "q0",
+     "q1"
+    ],
+    "input_alphabet": [
+     "0",
+     "1"
+    ],
+    "output_alphabet": [
+     "0",
+     "1"
+    ],
+    "start_state": "q0",
+    "transitions": [
+     {
+      "from": "q0",
+      "input": "0",
+      "to": "q0",
+      "output": "0"
+     },
+     {
+      "from": "q0",
+      "input": "1",
+      "to": "q1",
+      "output": "1"
+     },
+     {
+      "from": "q1",
+      "input": "0",
+      "to": "q0",
+      "output": "0"
+     },
+     {
+      "from": "q1",
+      "input": "1",
+      "to": "q1",
+      "output": "0"
+     },
+     {
+      "from": "q0",
+      "input": "2",
+      "to": "q0",
+      "output": "0"
+     }
+    ]
+   },
+   "expected": {
+    "errors": [
+     "V2"
+    ],
+    "warnings": []
+   }
+  },
+  {
+   "id": "VAL06",
+   "group": "validator",
+   "desc": "Ký hiệu output ngoài Γ",
+   "machine": {
+    "states": [
+     "q0",
+     "q1"
+    ],
+    "input_alphabet": [
+     "0",
+     "1"
+    ],
+    "output_alphabet": [
+     "0",
+     "1"
+    ],
+    "start_state": "q0",
+    "transitions": [
+     {
+      "from": "q0",
+      "input": "0",
+      "to": "q0",
+      "output": "7"
+     },
+     {
+      "from": "q0",
+      "input": "1",
+      "to": "q1",
+      "output": "1"
+     },
+     {
+      "from": "q1",
+      "input": "0",
+      "to": "q0",
+      "output": "0"
+     },
+     {
+      "from": "q1",
+      "input": "1",
+      "to": "q1",
+      "output": "0"
+     }
+    ]
+   },
+   "expected": {
+    "errors": [
+     "V2"
+    ],
+    "warnings": []
+   }
+  },
+  {
+   "id": "VAL07",
+   "group": "validator",
+   "desc": "Trạng thái đích ngoài Q",
+   "machine": {
+    "states": [
+     "q0",
+     "q1"
+    ],
+    "input_alphabet": [
+     "0",
+     "1"
+    ],
+    "output_alphabet": [
+     "0",
+     "1"
+    ],
+    "start_state": "q0",
+    "transitions": [
+     {
+      "from": "q0",
+      "input": "0",
+      "to": "q5",
+      "output": "0"
+     },
+     {
+      "from": "q0",
+      "input": "1",
+      "to": "q1",
+      "output": "1"
+     },
+     {
+      "from": "q1",
+      "input": "0",
+      "to": "q0",
+      "output": "0"
+     },
+     {
+      "from": "q1",
+      "input": "1",
+      "to": "q1",
+      "output": "0"
+     }
+    ]
+   },
+   "expected": {
+    "errors": [
+     "V5"
+    ],
+    "warnings": []
+   }
+  },
+  {
+   "id": "VAL08",
+   "group": "validator",
+   "desc": "Trạng thái nguồn ngoài Q",
+   "machine": {
+    "states": [
+     "q0",
+     "q1"
+    ],
+    "input_alphabet": [
+     "0",
+     "1"
+    ],
+    "output_alphabet": [
+     "0",
+     "1"
+    ],
+    "start_state": "q0",
+    "transitions": [
+     {
+      "from": "q0",
+      "input": "0",
+      "to": "q0",
+      "output": "0"
+     },
+     {
+      "from": "q0",
+      "input": "1",
+      "to": "q1",
+      "output": "1"
+     },
+     {
+      "from": "q1",
+      "input": "0",
+      "to": "q0",
+      "output": "0"
+     },
+     {
+      "from": "q1",
+      "input": "1",
+      "to": "q1",
+      "output": "0"
+     },
+     {
+      "from": "q5",
+      "input": "0",
+      "to": "q0",
+      "output": "0"
+     }
+    ]
+   },
+   "expected": {
+    "errors": [
+     "V5"
+    ],
+    "warnings": []
+   }
+  },
+  {
+   "id": "VAL09",
+   "group": "validator",
+   "desc": "Q rỗng (kéo theo q0 và cung không hợp lệ)",
+   "machine": {
+    "states": [],
+    "input_alphabet": [
+     "0",
+     "1"
+    ],
+    "output_alphabet": [
+     "0",
+     "1"
+    ],
+    "start_state": "q0",
+    "transitions": [
+     {
+      "from": "q0",
+      "input": "0",
+      "to": "q0",
+      "output": "0"
+     },
+     {
+      "from": "q0",
+      "input": "1",
+      "to": "q1",
+      "output": "1"
+     },
+     {
+      "from": "q1",
+      "input": "0",
+      "to": "q0",
+      "output": "0"
+     },
+     {
+      "from": "q1",
+      "input": "1",
+      "to": "q1",
+      "output": "0"
+     }
+    ]
+   },
+   "expected": {
+    "errors": [
+     "V1",
+     "V3",
+     "V5"
+    ],
+    "warnings": []
+   }
+  },
+  {
+   "id": "VAL10",
+   "group": "validator",
+   "desc": "Σ rỗng (kéo theo ký hiệu cung ngoài Σ)",
+   "machine": {
+    "states": [
+     "q0",
+     "q1"
+    ],
+    "input_alphabet": [],
+    "output_alphabet": [
+     "0",
+     "1"
+    ],
+    "start_state": "q0",
+    "transitions": [
+     {
+      "from": "q0",
+      "input": "0",
+      "to": "q0",
+      "output": "0"
+     },
+     {
+      "from": "q0",
+      "input": "1",
+      "to": "q1",
+      "output": "1"
+     },
+     {
+      "from": "q1",
+      "input": "0",
+      "to": "q0",
+      "output": "0"
+     },
+     {
+      "from": "q1",
+      "input": "1",
+      "to": "q1",
+      "output": "0"
+     }
+    ]
+   },
+   "expected": {
+    "errors": [
+     "V2"
+    ],
+    "warnings": []
+   }
+  },
+  {
+   "id": "VAL11",
+   "group": "validator",
+   "desc": "Γ rỗng (kéo theo output cung ngoài Γ)",
+   "machine": {
+    "states": [
+     "q0",
+     "q1"
+    ],
+    "input_alphabet": [
+     "0",
+     "1"
+    ],
+    "output_alphabet": [],
+    "start_state": "q0",
+    "transitions": [
+     {
+      "from": "q0",
+      "input": "0",
+      "to": "q0",
+      "output": "0"
+     },
+     {
+      "from": "q0",
+      "input": "1",
+      "to": "q1",
+      "output": "1"
+     },
+     {
+      "from": "q1",
+      "input": "0",
+      "to": "q0",
+      "output": "0"
+     },
+     {
+      "from": "q1",
+      "input": "1",
+      "to": "q1",
+      "output": "0"
+     }
+    ]
+   },
+   "expected": {
+    "errors": [
+     "V2"
+    ],
+    "warnings": []
+   }
+  },
+  {
+   "id": "VAL12",
+   "group": "validator",
+   "desc": "Trạng thái khai báo trùng",
+   "machine": {
+    "states": [
+     "q0",
+     "q1",
+     "q1"
+    ],
+    "input_alphabet": [
+     "0",
+     "1"
+    ],
+    "output_alphabet": [
+     "0",
+     "1"
+    ],
+    "start_state": "q0",
+    "transitions": [
+     {
+      "from": "q0",
+      "input": "0",
+      "to": "q0",
+      "output": "0"
+     },
+     {
+      "from": "q0",
+      "input": "1",
+      "to": "q1",
+      "output": "1"
+     },
+     {
+      "from": "q1",
+      "input": "0",
+      "to": "q0",
+      "output": "0"
+     },
+     {
+      "from": "q1",
+      "input": "1",
+      "to": "q1",
+      "output": "0"
+     }
+    ]
+   },
+   "expected": {
+    "errors": [
+     "V1"
+    ],
+    "warnings": []
+   }
+  },
+  {
+   "id": "VAL13",
+   "group": "validator",
+   "desc": "Ký hiệu input khai báo trùng",
+   "machine": {
+    "states": [
+     "q0",
+     "q1"
+    ],
+    "input_alphabet": [
+     "0",
+     "1",
+     "1"
+    ],
+    "output_alphabet": [
+     "0",
+     "1"
+    ],
+    "start_state": "q0",
+    "transitions": [
+     {
+      "from": "q0",
+      "input": "0",
+      "to": "q0",
+      "output": "0"
+     },
+     {
+      "from": "q0",
+      "input": "1",
+      "to": "q1",
+      "output": "1"
+     },
+     {
+      "from": "q1",
+      "input": "0",
+      "to": "q0",
+      "output": "0"
+     },
+     {
+      "from": "q1",
+      "input": "1",
+      "to": "q1",
+      "output": "0"
+     }
+    ]
+   },
+   "expected": {
+    "errors": [
+     "V2"
+    ],
+    "warnings": []
+   }
+  },
+  {
+   "id": "VAL14",
+   "group": "validator",
+   "desc": "Ký hiệu output khai báo trùng",
+   "machine": {
+    "states": [
+     "q0",
+     "q1"
+    ],
+    "input_alphabet": [
+     "0",
+     "1"
+    ],
+    "output_alphabet": [
+     "0",
+     "1",
+     "1"
+    ],
+    "start_state": "q0",
+    "transitions": [
+     {
+      "from": "q0",
+      "input": "0",
+      "to": "q0",
+      "output": "0"
+     },
+     {
+      "from": "q0",
+      "input": "1",
+      "to": "q1",
+      "output": "1"
+     },
+     {
+      "from": "q1",
+      "input": "0",
+      "to": "q0",
+      "output": "0"
+     },
+     {
+      "from": "q1",
+      "input": "1",
+      "to": "q1",
+      "output": "0"
+     }
+    ]
+   },
+   "expected": {
+    "errors": [
+     "V2"
+    ],
+    "warnings": []
+   }
+  },
+  {
+   "id": "VAL15",
+   "group": "validator",
+   "desc": "Thiếu transition: chỉ cảnh báo",
+   "machine": "mealy_thieu.json",
+   "expected": {
+    "errors": [],
+    "warnings": [
+     "V6"
+    ]
+   }
+  },
+  {
+   "id": "VAL16",
+   "group": "validator",
+   "desc": "Biên: không có cung nào",
+   "machine": {
+    "states": [
+     "q0",
+     "q1"
+    ],
+    "input_alphabet": [
+     "0",
+     "1"
+    ],
+    "output_alphabet": [
+     "0",
+     "1"
+    ],
+    "start_state": "q0",
+    "transitions": []
+   },
+   "expected": {
+    "errors": [],
+    "warnings": [
+     "V6"
+    ]
+   }
+  },
+  {
+   "id": "VAL17",
+   "group": "validator",
+   "desc": "Biên: 1 trạng thái, 1 ký hiệu",
+   "machine": {
+    "states": [
+     "s"
+    ],
+    "input_alphabet": [
+     "a"
+    ],
+    "output_alphabet": [
+     "x"
+    ],
+    "start_state": "s",
+    "transitions": [
+     {
+      "from": "s",
+      "input": "a",
+      "to": "s",
+      "output": "x"
+     }
+    ]
+   },
+   "expected": {
+    "errors": [],
+    "warnings": []
+   }
+  },
+  {
+   "id": "DAT01",
+   "group": "validator",
+   "desc": "Thiếu trường start_state",
+   "machine": {
+    "states": [
+     "q0",
+     "q1"
+    ],
+    "input_alphabet": [
+     "0",
+     "1"
+    ],
+    "output_alphabet": [
+     "0",
+     "1"
+    ],
+    "transitions": [
+     {
+      "from": "q0",
+      "input": "0",
+      "to": "q0",
+      "output": "0"
+     },
+     {
+      "from": "q0",
+      "input": "1",
+      "to": "q1",
+      "output": "1"
+     },
+     {
+      "from": "q1",
+      "input": "0",
+      "to": "q0",
+      "output": "0"
+     },
+     {
+      "from": "q1",
+      "input": "1",
+      "to": "q1",
+      "output": "0"
+     }
+    ]
+   },
+   "expected": {
+    "load_error": "start_state"
+   }
+  },
+  {
+   "id": "DAT02",
+   "group": "validator",
+   "desc": "Thiếu trường transitions",
+   "machine": {
+    "states": [
+     "q0",
+     "q1"
+    ],
+    "input_alphabet": [
+     "0",
+     "1"
+    ],
+    "output_alphabet": [
+     "0",
+     "1"
+    ],
+    "start_state": "q0"
+   },
+   "expected": {
+    "load_error": "transitions"
+   }
+  },
+  {
+   "id": "DAT03",
+   "group": "validator",
+   "desc": "Cung thiếu trường output",
+   "machine": {
+    "states": [
+     "q0",
+     "q1"
+    ],
+    "input_alphabet": [
+     "0",
+     "1"
+    ],
+    "output_alphabet": [
+     "0",
+     "1"
+    ],
+    "start_state": "q0",
+    "transitions": [
+     {
+      "from": "q0",
+      "input": "0",
+      "to": "q0"
+     }
+    ]
+   },
+   "expected": {
+    "load_error": "output"
+   }
+  },
+  {
+   "id": "DAT04",
+   "group": "validator",
+   "desc": "states sai kiểu (chuỗi thay vì danh sách)",
+   "machine": {
+    "states": "q0",
+    "input_alphabet": [
+     "0",
+     "1"
+    ],
+    "output_alphabet": [
+     "0",
+     "1"
+    ],
+    "start_state": "q0",
+    "transitions": [
+     {
+      "from": "q0",
+      "input": "0",
+      "to": "q0",
+      "output": "0"
+     },
+     {
+      "from": "q0",
+      "input": "1",
+      "to": "q1",
+      "output": "1"
+     },
+     {
+      "from": "q1",
+      "input": "0",
+      "to": "q0",
+      "output": "0"
+     },
+     {
+      "from": "q1",
+      "input": "1",
+      "to": "q1",
+      "output": "0"
+     }
+    ]
+   },
+   "expected": {
+    "load_error": "states"
+   }
+  },
+  {
+   "id": "SIM-M1",
+   "group": "simulator",
+   "desc": "Bo phat hien canh len (may mau, muc 3.2)",
+   "machine": "mealy_sample.json",
+   "input": "0110100",
+   "expected": {
+    "success": true,
+    "output": "0100100",
+    "final_state": "q0",
+    "steps": 7
+   }
+  },
+  {
+   "id": "SIM-M2",
+   "group": "simulator",
+   "desc": "Bo phat hien canh len (may mau, muc 3.2)",
+   "machine": "mealy_sample.json",
+   "input": "1111",
+   "expected": {
+    "success": true,
+    "output": "1000",
+    "final_state": "q1",
+    "steps": 4
+   }
+  },
+  {
+   "id": "SIM-M3",
+   "group": "simulator",
+   "desc": "Bo phat hien canh len (may mau, muc 3.2)",
+   "machine": "mealy_sample.json",
+   "input": "101011",
+   "expected": {
+    "success": true,
+    "output": "101010",
+    "final_state": "q1",
+    "steps": 6
+   }
+  },
+  {
+   "id": "SIM-M4",
+   "group": "simulator",
+   "desc": "Bo phat hien canh len (may mau, muc 3.2)",
+   "machine": "mealy_sample.json",
+   "input": "",
+   "expected": {
+    "success": true,
+    "output": "",
+    "final_state": "q0",
+    "steps": 0
+   }
+  },
+  {
+   "id": "SIM-U1",
+   "group": "simulator",
+   "desc": "May ban nuoc tu dong (muc 6.5)",
+   "machine": "mealy_ung_dung.json",
+   "input": "ab",
+   "expected": {
+    "success": true,
+    "output": "xN",
+    "final_state": "S0",
+    "steps": 2
+   }
+  },
+  {
+   "id": "SIM-U2",
+   "group": "simulator",
+   "desc": "May ban nuoc tu dong (muc 6.5)",
+   "machine": "mealy_ung_dung.json",
+   "input": "aaa",
+   "expected": {
+    "success": true,
+    "output": "xxN",
+    "final_state": "S0",
+    "steps": 3
+   }
+  },
+  {
+   "id": "SIM-U3",
+   "group": "simulator",
+   "desc": "May ban nuoc tu dong (muc 6.5)",
+   "machine": "mealy_ung_dung.json",
+   "input": "bb",
+   "expected": {
+    "success": true,
+    "output": "xM",
+    "final_state": "S0",
+    "steps": 2
+   }
+  },
+  {
+   "id": "SIM-U4",
+   "group": "simulator",
+   "desc": "May ban nuoc tu dong (muc 6.5)",
+   "machine": "mealy_ung_dung.json",
+   "input": "bc",
+   "expected": {
+    "success": true,
+    "output": "xT",
+    "final_state": "S0",
+    "steps": 2
+   }
+  },
+  {
+   "id": "SIM-U5",
+   "group": "simulator",
+   "desc": "May ban nuoc tu dong (muc 6.5)",
+   "machine": "mealy_ung_dung.json",
+   "input": "acbaab",
+   "expected": {
+    "success": true,
+    "output": "xRxNxN",
+    "final_state": "S0",
+    "steps": 6
+   }
+  },
+  {
+   "id": "SIM-U6",
+   "group": "simulator",
+   "desc": "May ban nuoc tu dong (muc 6.5)",
+   "machine": "mealy_ung_dung.json",
+   "input": "a",
+   "expected": {
+    "success": true,
+    "output": "x",
+    "final_state": "S5",
+    "steps": 1
+   }
+  },
+  {
+   "id": "SIM-U7",
+   "group": "simulator",
+   "desc": "May ban nuoc tu dong (muc 6.5)",
+   "machine": "mealy_ung_dung.json",
+   "input": "",
+   "expected": {
+    "success": true,
+    "output": "",
+    "final_state": "S0",
+    "steps": 0
+   }
+  },
+  {
+   "id": "SIM-U8",
+   "group": "simulator",
+   "desc": "Dừng lỗi: ky_hieu_ngoai_alphabet",
+   "machine": "mealy_ung_dung.json",
+   "input": "ad",
+   "expected": {
+    "success": false,
+    "output": "",
+    "final_state": "S0",
+    "steps": 0,
+    "error_contains": "2"
+   }
+  },
+  {
+   "id": "SIM-U9",
+   "group": "simulator",
+   "desc": "May ban nuoc tu dong (muc 6.5)",
+   "machine": "mealy_ung_dung.json",
+   "input": "cb",
+   "expected": {
+    "success": true,
+    "output": "xx",
+    "final_state": "S10",
+    "steps": 2
+   }
+  },
+  {
+   "id": "SIM-P1",
+   "group": "simulator",
+   "desc": "Chan le tich luy cua so bit 1",
+   "machine": "mealy_parity.json",
+   "input": "1101",
+   "expected": {
+    "success": true,
+    "output": "1001",
+    "final_state": "o",
+    "steps": 4
+   }
+  },
+  {
+   "id": "SIM-P2",
+   "group": "simulator",
+   "desc": "Chan le tich luy cua so bit 1",
+   "machine": "mealy_parity.json",
+   "input": "0000",
+   "expected": {
+    "success": true,
+    "output": "0000",
+    "final_state": "e",
+    "steps": 4
+   }
+  },
+  {
+   "id": "SIM-P3",
+   "group": "simulator",
+   "desc": "Chan le tich luy cua so bit 1",
+   "machine": "mealy_parity.json",
+   "input": "10110",
+   "expected": {
+    "success": true,
+    "output": "11011",
+    "final_state": "o",
+    "steps": 5
+   }
+  },
+  {
+   "id": "SIM-P4",
+   "group": "simulator",
+   "desc": "Chan le tich luy cua so bit 1",
+   "machine": "mealy_parity.json",
+   "input": "",
+   "expected": {
+    "success": true,
+    "output": "",
+    "final_state": "e",
+    "steps": 0
+   }
+  },
+  {
+   "id": "SIM-A1",
+   "group": "simulator",
+   "desc": "Bo cong nhi phan noi tiep, bit thap truoc (a=0+0, b=0+1, c=1+0, d=1+1)",
+   "machine": "mealy_adder.json",
+   "input": "dcaa",
+   "expected": {
+    "success": true,
+    "output": "0010",
+    "final_state": "c0",
+    "steps": 4
+   }
+  },
+  {
+   "id": "SIM-A2",
+   "group": "simulator",
+   "desc": "Bo cong nhi phan noi tiep, bit thap truoc (a=0+0, b=0+1, c=1+0, d=1+1)",
+   "machine": "mealy_adder.json",
+   "input": "bb",
+   "expected": {
+    "success": true,
+    "output": "11",
+    "final_state": "c0",
+    "steps": 2
+   }
+  },
+  {
+   "id": "SIM-A3",
+   "group": "simulator",
+   "desc": "Bo cong nhi phan noi tiep, bit thap truoc (a=0+0, b=0+1, c=1+0, d=1+1)",
+   "machine": "mealy_adder.json",
+   "input": "dd",
+   "expected": {
+    "success": true,
+    "output": "01",
+    "final_state": "c1",
+    "steps": 2
+   }
+  },
+  {
+   "id": "SIM-A4",
+   "group": "simulator",
+   "desc": "Bo cong nhi phan noi tiep, bit thap truoc (a=0+0, b=0+1, c=1+0, d=1+1)",
+   "machine": "mealy_adder.json",
+   "input": "ddaa",
+   "expected": {
+    "success": true,
+    "output": "0110",
+    "final_state": "c0",
+    "steps": 4
+   }
+  },
+  {
+   "id": "SIM-A5",
+   "group": "simulator",
+   "desc": "Bo cong nhi phan noi tiep, bit thap truoc (a=0+0, b=0+1, c=1+0, d=1+1)",
+   "machine": "mealy_adder.json",
+   "input": "",
+   "expected": {
+    "success": true,
+    "output": "",
+    "final_state": "c0",
+    "steps": 0
+   }
+  },
+  {
+   "id": "SIM-S1",
+   "group": "simulator",
+   "desc": "Phat hien chuoi 101, cho phep chong lan",
+   "machine": "mealy_seq101.json",
+   "input": "1010111",
+   "expected": {
+    "success": true,
+    "output": "0010100",
+    "final_state": "s1",
+    "steps": 7
+   }
+  },
+  {
+   "id": "SIM-S2",
+   "group": "simulator",
+   "desc": "Phat hien chuoi 101, cho phep chong lan",
+   "machine": "mealy_seq101.json",
+   "input": "101",
+   "expected": {
+    "success": true,
+    "output": "001",
+    "final_state": "s1",
+    "steps": 3
+   }
+  },
+  {
+   "id": "SIM-S3",
+   "group": "simulator",
+   "desc": "Phat hien chuoi 101, cho phep chong lan",
+   "machine": "mealy_seq101.json",
+   "input": "000",
+   "expected": {
+    "success": true,
+    "output": "000",
+    "final_state": "s0",
+    "steps": 3
+   }
+  },
+  {
+   "id": "SIM-S4",
+   "group": "simulator",
+   "desc": "Phat hien chuoi 101, cho phep chong lan",
+   "machine": "mealy_seq101.json",
+   "input": "",
+   "expected": {
+    "success": true,
+    "output": "",
+    "final_state": "s0",
+    "steps": 0
+   }
+  },
+  {
+   "id": "SIM-T1",
+   "group": "simulator",
+   "desc": "May thieu transition (vi du muc 3.1): QU01, QU02, QU04",
+   "machine": "mealy_thieu.json",
+   "input": "00",
+   "expected": {
+    "success": true,
+    "output": "10",
+    "final_state": "q0",
+    "steps": 2
+   }
+  },
+  {
+   "id": "SIM-T2",
+   "group": "simulator",
+   "desc": "Dừng lỗi: thieu_transition",
+   "machine": "mealy_thieu.json",
+   "input": "01",
+   "expected": {
+    "success": false,
+    "output": "1",
+    "final_state": "q1",
+    "steps": 1,
+    "error_contains": "2"
+   }
+  },
+  {
+   "id": "SIM-T3",
+   "group": "simulator",
+   "desc": "May thieu transition (vi du muc 3.1): QU01, QU02, QU04",
+   "machine": "mealy_thieu.json",
+   "input": "",
+   "expected": {
+    "success": true,
+    "output": "",
+    "final_state": "q0",
+    "steps": 0
+   }
+  },
+  {
+   "id": "SIM-B1",
+   "group": "simulator",
+   "desc": "Biên: chuỗi 1 ký hiệu",
+   "machine": "mealy_sample.json",
+   "input": "1",
+   "expected": {
+    "success": true,
+    "output": "1",
+    "final_state": "q1",
+    "steps": 1
+   }
+  },
+  {
+   "id": "SIM-B2",
+   "group": "simulator",
+   "desc": "Biên: chuỗi dài 1000 ký hiệu 1",
+   "machine": "mealy_sample.json",
+   "input": "1111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111",
+   "expected": {
+    "success": true,
+    "output": "1000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+    "final_state": "q1",
+    "steps": 1000
+   }
+  },
+  {
+   "id": "SIM-B3",
+   "group": "simulator",
+   "desc": "Ký hiệu nhiều ký tự",
+   "machine": {
+    "states": [
+     "s"
+    ],
+    "input_alphabet": [
+     "on",
+     "off"
+    ],
+    "output_alphabet": [
+     "A",
+     "B"
+    ],
+    "start_state": "s",
+    "transitions": [
+     {
+      "from": "s",
+      "input": "on",
+      "to": "s",
+      "output": "A"
+     },
+     {
+      "from": "s",
+      "input": "off",
+      "to": "s",
+      "output": "B"
+     }
+    ]
+   },
+   "input": [
+    "on",
+    "off",
+    "on"
+   ],
+   "expected": {
+    "success": true,
+    "output": "ABA",
+    "final_state": "s",
+    "steps": 3
+   }
+  },
+  {
+   "id": "SIM-B4",
+   "group": "simulator",
+   "desc": "Ký hiệu ngoài Σ ở vị trí đầu",
+   "machine": "mealy_sample.json",
+   "input": "2",
+   "expected": {
+    "success": false,
+    "output": "",
+    "final_state": "q0",
+    "steps": 0,
+    "error_contains": "1"
+   }
+  },
+  {
+   "id": "TRC01",
+   "group": "trace",
+   "desc": "Trace máy phát hiện cạnh lên",
+   "machine": "mealy_sample.json",
+   "input": "0110",
+   "expected": {
+    "success": true,
+    "output": "0100",
+    "final_state": "q0",
+    "steps": 4,
+    "trace": [
+     "q0,0,q0,0",
+     "q0,1,q1,1",
+     "q1,1,q1,0",
+     "q1,0,q0,0"
+    ]
+   }
+  },
+  {
+   "id": "TRC02",
+   "group": "trace",
+   "desc": "Trace chuỗi rỗng",
+   "machine": "mealy_sample.json",
+   "input": "",
+   "expected": {
+    "success": true,
+    "output": "",
+    "final_state": "q0",
+    "steps": 0,
+    "trace": []
+   }
+  },
+  {
+   "id": "TRC03",
+   "group": "trace",
+   "desc": "Trace một phần khi thiếu cung",
+   "machine": "mealy_thieu.json",
+   "input": "01",
+   "expected": {
+    "success": false,
+    "output": "1",
+    "final_state": "q1",
+    "steps": 1,
+    "trace": [
+     "q0,0,q1,1"
+    ]
+   }
+  }
+ ]
+}
