@@ -42,7 +42,7 @@ Kiểm tra khả năng tạo giao diện PySide6, xử lý dữ liệu Mealy Mac
 Kết quả chạy toàn bộ test suite:
 
 ```text
-Ran 49 tests
+Ran 53 tests
 
 OK
 ```
@@ -55,7 +55,7 @@ OK
 | GUI Validation | 12 | 12 | 0 |
 | GUI Step | 6 | 6 | 0 |
 | PySide6 GUI | 1 | 1 | 0 |
-| **Tổng cộng** | **49** | **49** | **0** |
+| **Tổng cộng** | **53** | **53** | **0** |
 
 ## 5. Lệnh thực thi
 
