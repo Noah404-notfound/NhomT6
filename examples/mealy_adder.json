@@ -1,0 +1,67 @@
+{
+  "states": [
+    "c0",
+    "c1"
+  ],
+  "input_alphabet": [
+    "a",
+    "b",
+    "c",
+    "d"
+  ],
+  "output_alphabet": [
+    "0",
+    "1"
+  ],
+  "start_state": "c0",
+  "transitions": [
+    {
+      "from": "c0",
+      "input": "a",
+      "to": "c0",
+      "output": "0"
+    },
+    {
+      "from": "c0",
+      "input": "b",
+      "to": "c0",
+      "output": "1"
+    },
+    {
+      "from": "c0",
+      "input": "c",
+      "to": "c0",
+      "output": "1"
+    },
+    {
+      "from": "c0",
+      "input": "d",
+      "to": "c1",
+      "output": "0"
+    },
+    {
+      "from": "c1",
+      "input": "a",
+      "to": "c0",
+      "output": "1"
+    },
+    {
+      "from": "c1",
+      "input": "b",
+      "to": "c1",
+      "output": "0"
+    },
+    {
+      "from": "c1",
+      "input": "c",
+      "to": "c1",
+      "output": "0"
+    },
+    {
+      "from": "c1",
+      "input": "d",
+      "to": "c1",
+      "output": "1"
+    }
+  ]
+}

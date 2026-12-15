@@ -1,0 +1,39 @@
+<?xml version='1.0' encoding='utf-8'?>
+<structure>
+  <type>mealy</type>
+  <automaton>
+    <state id="0" name="q0">
+      <x>100</x>
+      <y>130</y>
+      <initial />
+    </state>
+    <state id="1" name="q1">
+      <x>320</x>
+      <y>130</y>
+    </state>
+    <transition>
+      <from>0</from>
+      <to>0</to>
+      <read>0</read>
+      <transout>0</transout>
+    </transition>
+    <transition>
+      <from>0</from>
+      <to>1</to>
+      <read>1</read>
+      <transout>1</transout>
+    </transition>
+    <transition>
+      <from>1</from>
+      <to>0</to>
+      <read>0</read>
+      <transout>0</transout>
+    </transition>
+    <transition>
+      <from>1</from>
+      <to>1</to>
+      <read>1</read>
+      <transout>0</transout>
+    </transition>
+  </automaton>
+</structure>
