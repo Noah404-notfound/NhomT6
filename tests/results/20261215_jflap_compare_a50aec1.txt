@@ -1,0 +1,3 @@
+SIM-M1: input='0110100'; JFLAP=0100100; Simulator=0100100; KHỚP
+SIM-U5: input='acbaab'; JFLAP=xRxNxN; Simulator=xRxNxN; KHỚP
+SIM-T2: input='01'; JFLAP=dừng bước 2; output=1; Simulator=dừng; output=1; KHỚP

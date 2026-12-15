@@ -1,0 +1,5 @@
+[flake8]
+max-line-length = 125
+per-file-ignores =
+    tests/*.py:E402
+    src/gui/*.py:E402
