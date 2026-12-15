@@ -1,21 +1,12 @@
-"""Test mục 5.4: đối chiếu Simulator với máy mẫu mục 3.2 và examples/expected_outputs.json.
-
-Chạy từ thư mục gốc: python -m unittest tests.test_simulator -v
-"""
 import json
 import unittest
 from pathlib import Path
-
 from src.data import Machine, Step, Transition, load_machine
 from src.simulator import simulate
-
 EXAMPLES = Path(__file__).resolve().parent.parent / "examples"
-
-
 class TestSimulator(unittest.TestCase):
     def test_sample_machine_hand_examples_section_3_2(self):
         machine = load_machine(EXAMPLES / "mealy_sample.json")
-
         # M1: 0110100 -> 0100100 (Bảng 3.2.2)
         res1 = simulate(machine, "0110100")
         self.assertTrue(res1.success)
@@ -48,14 +39,13 @@ class TestSimulator(unittest.TestCase):
         self.assertEqual(res3.output, "101010")
         self.assertEqual(res3.final_state, "q1")
         self.assertEqual(len(res3.trace), 6)
-
+        
     def test_all_expected_outputs_cases(self):
         expected_doc = json.loads((EXAMPLES / "expected_outputs.json").read_text(encoding="utf-8"))
         for filename, group in expected_doc["machines"].items():
             machine = load_machine(EXAMPLES / filename)
             for case in group["cases"]:
                 error_kind = case.get("expect_error")
-
                 with self.subTest(file=filename, case_id=case["id"]):
                     res = simulate(machine, case["input"])
                     if error_kind == "ky_hieu_ngoai_alphabet":
@@ -78,7 +68,6 @@ class TestSimulator(unittest.TestCase):
                         self.assertEqual(res.output, case["expected_output"])
                         self.assertEqual(res.final_state, case["expected_final_state"])
                         self.assertEqual(len(res.trace), case["expected_steps"])
-
     def test_missing_transition_returns_partial_result_and_state(self):
         machine = load_machine(EXAMPLES / "mealy_thieu.json")
         res = simulate(machine, "01")
@@ -89,7 +78,6 @@ class TestSimulator(unittest.TestCase):
         self.assertIn("bước 2", res.error)
         self.assertIn("'q1'", res.error)
         self.assertIn("'1'", res.error)
-
     def test_empty_input_string(self):
         machine = load_machine(EXAMPLES / "mealy_sample.json")
         res = simulate(machine, "")
@@ -98,7 +86,6 @@ class TestSimulator(unittest.TestCase):
         self.assertEqual(res.output, "")
         self.assertEqual(res.final_state, "q0")
         self.assertEqual(res.trace, [])
-
     def test_invalid_symbol_is_rejected_before_any_transition(self):
         machine = load_machine(EXAMPLES / "mealy_ung_dung.json")
         res = simulate(machine, "ad")
@@ -108,7 +95,6 @@ class TestSimulator(unittest.TestCase):
         self.assertEqual(res.trace, [])
         self.assertIn("'d'", res.error)
         self.assertIn("vị trí 2", res.error)
-
     def test_multi_character_tokens_iterable(self):
         machine = Machine(
             states=["s0", "s1"],
@@ -118,7 +104,6 @@ class TestSimulator(unittest.TestCase):
         )
         machine.add_transition(Transition("s0", "ab", "s1", "ok"))
         machine.add_transition(Transition("s1", "cd", "s0", "done"))
-
         res = simulate(machine, ["ab", "cd"])
         self.assertTrue(res.success)
         self.assertEqual(res.output, "okdone")
@@ -130,12 +115,9 @@ class TestSimulator(unittest.TestCase):
                 Step(2, "s1", "cd", "s0", "done"),
             ],
         )
-
         generator_result = simulate(machine, (token for token in ("ab", "cd")))
         self.assertTrue(generator_result.success)
         self.assertEqual(generator_result.output, "okdone")
         self.assertEqual(generator_result.final_state, "s0")
-
-
 if __name__ == "__main__":
     unittest.main()
