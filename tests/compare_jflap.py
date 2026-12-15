@@ -1,33 +1,18 @@
-"""Đối chiếu máy Mealy JFLAP (.jff) với JSON và Simulator của dự án.
-
-Chạy từ thư mục gốc:
-    python tests/compare_jflap.py
-
-Script đọc độc lập XML JFLAP (read/transout), kiểm tra cấu trúc máy và
-chạy cùng input trước khi đối chiếu với ``src.simulator.simulate``.
-"""
 from __future__ import annotations
-
 from dataclasses import dataclass
 from pathlib import Path
 import sys
 from xml.etree import ElementTree as ET
-
 ROOT = Path(__file__).resolve().parent.parent
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
-
 from src.data import load_machine
 from src.simulator import simulate
-
-
 @dataclass(frozen=True)
 class JflapMachine:
     states: frozenset[str]
     start_state: str
     transitions: dict[tuple[str, str], tuple[str, str]]
-
-
 @dataclass(frozen=True)
 class Case:
     code: str
@@ -35,13 +20,11 @@ class Case:
     json: str
     input_file: str
 
-
 CASES = (
     Case("SIM-M1", "mealy_sample.jff", "mealy_sample.json", "input_may_mau.txt"),
     Case("SIM-U5", "mealy_ung_dung.jff", "mealy_ung_dung.json", "input_ung_dung.txt"),
     Case("SIM-T2", "mealy_thieu.jff", "mealy_thieu.json", "input_thieu_transition.txt"),
 )
-
 
 def load_jflap(path: Path) -> JflapMachine:
     root = ET.parse(path).getroot()
@@ -70,7 +53,6 @@ def load_jflap(path: Path) -> JflapMachine:
         transitions[key] = (target, output)
     return JflapMachine(frozenset(states), initial[0], transitions)
 
-
 def simulate_jflap(machine: JflapMachine, symbols: str) -> tuple[str, str, bool, int | None]:
     state = machine.start_state
     outputs: list[str] = []
@@ -81,7 +63,6 @@ def simulate_jflap(machine: JflapMachine, symbols: str) -> tuple[str, str, bool,
         state, output = transition
         outputs.append(output)
     return "".join(outputs), state, True, None
-
 
 def compare_case(case: Case) -> str:
     jflap = load_jflap(ROOT / "jflap" / case.jff)
@@ -106,7 +87,6 @@ def compare_case(case: Case) -> str:
     jflap_result = j_output if j_success else f"dừng bước {j_error_step}; output={j_output}"
     program_result = result.output if result.success else f"dừng; output={result.output}"
     return f"{case.code}: input={symbols!r}; JFLAP={jflap_result}; Simulator={program_result}; KHỚP"
-
 
 if __name__ == "__main__":
     for item in CASES:
