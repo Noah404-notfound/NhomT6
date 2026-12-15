@@ -3,3 +3,9 @@
 
 __pycache__/
 *.py[cod]
+
+# Báo cáo DOCX là bản nộp cục bộ, không đưa vào mã nguồn Git.
+output/tv4_report/*.docx
+
+# Công cụ JFLAP tải cục bộ để chụp bằng chứng, không phải mã nguồn dự án.
+tools/jflap/
