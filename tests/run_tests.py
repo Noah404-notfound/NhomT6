@@ -1,8 +1,3 @@
-"""Chạy bộ test trong tests/test_cases.json qua Data, Validator và Simulator.
-
-Dùng (từ thư mục gốc):  python tests/run_tests.py truoc_sua
-Mỗi lần chạy tạo một file CSV mới trong tests/results/, không ghi đè lần trước.
-"""
 import csv
 import json
 import platform
@@ -11,15 +6,11 @@ import sys
 from datetime import datetime
 from uuid import uuid4
 from pathlib import Path
-
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
-
 from src.data import MachineFileError, load_machine, machine_from_dict
 from src.simulator import simulate
 from src.validator import Validator
-
-
 def run_case(case):
     """Trả về (đạt?, kết quả thực tế)."""
     exp = case["expected"]
@@ -33,7 +24,6 @@ def run_case(case):
         return exp.get("load_error", "\0") in str(e), {"load_error": str(e)}
     if "load_error" in exp:
         return False, {"load_error": None}
-
     if "errors" in exp:
         report = Validator.validate(machine)
         actual = {
@@ -41,7 +31,6 @@ def run_case(case):
             "warnings": sorted({i.code for i in report.warnings}),
         }
         return actual == {k: sorted(exp[k]) for k in actual}, actual
-
     r = simulate(machine, case["input"])
     actual = {
         "success": r.success,
@@ -60,8 +49,6 @@ def run_case(case):
         actual["error"] = r.error
         ok = ok and exp["error_contains"] in (r.error or "")
     return ok, actual
-
-
 def main():
     label = sys.argv[1] if len(sys.argv) > 1 else "lan_chay"
     cases = json.loads((ROOT / "tests" / "test_cases.json").read_text(encoding="utf-8"))["cases"]
@@ -72,7 +59,6 @@ def main():
         commit = "?"
     commit = commit or "không có thông tin git"
     env = f"{platform.system()} {platform.release()}, Python {platform.python_version()}, commit {commit}"
-
     rows, groups = [], {}
     print(env)
     print(f"{'Mã':<9}{'Nhóm':<11}{'Kết quả':<10}Mô tả")
@@ -97,7 +83,6 @@ def main():
     for name, (p, n) in groups.items():
         print(f"{name:<11}{p}/{n}")
     print(f"Tỷ lệ đạt: {passed}/{len(cases)} = {passed / len(cases) * 100:.1f}%")
-
     out = ROOT / "tests" / "results"
     out.mkdir(exist_ok=True)
     stamp = datetime.now().strftime("%Y%m%d_%H%M%S_%f")
@@ -110,9 +95,6 @@ def main():
         w.writerows(rows)
     print(f"Đã lưu: {path}")
     return passed == len(cases)
-
-
 if __name__ == "__main__":
-    # tránh lỗi font tiếng Việt trên terminal Windows
     sys.stdout.reconfigure(encoding="utf-8")
     sys.exit(0 if main() else 1)
