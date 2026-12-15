@@ -1,0 +1,45 @@
+test_file_not_found (test_data.TestBadFiles.test_file_not_found) ... ok
+test_missing_field (test_data.TestBadFiles.test_missing_field) ... ok
+test_not_json (test_data.TestBadFiles.test_not_json) ... ok
+test_too_deeply_nested_json (test_data.TestBadFiles.test_too_deeply_nested_json) ... ok
+test_top_level_not_object (test_data.TestBadFiles.test_top_level_not_object) ... ok
+test_transition_missing_key (test_data.TestBadFiles.test_transition_missing_key) ... ok
+test_transition_wrong_type (test_data.TestBadFiles.test_transition_wrong_type) ... ok
+test_transitions_not_list (test_data.TestBadFiles.test_transitions_not_list) ... ok
+test_wrong_type_in_list (test_data.TestBadFiles.test_wrong_type_in_list) ... ok
+test_wrong_type_list (test_data.TestBadFiles.test_wrong_type_list) ... ok
+test_all_examples_round_trip (test_data.TestLoad.test_all_examples_round_trip) ... ok
+test_duplicate_transition_is_kept_not_overwritten (test_data.TestLoad.test_duplicate_transition_is_kept_not_overwritten) ... ok
+test_extra_field_is_ignored (test_data.TestLoad.test_extra_field_is_ignored) ... ok
+test_load_sample (test_data.TestLoad.test_load_sample) ... ok
+test_missing_transition_machine_loads (test_data.TestLoad.test_missing_transition_machine_loads) ... ok
+test_utf8_bom_file_loads (test_data.TestLoad.test_utf8_bom_file_loads) ... ok
+test_01_valid_machine_uses_shared_schema (test_gui_validation.TestGUIValidation.test_01_valid_machine_uses_shared_schema) ... ok
+test_02_missing_required_field_rejected (test_gui_validation.TestGUIValidation.test_02_missing_required_field_rejected) ... ok
+test_03_valid_json_schema_accepted (test_gui_validation.TestGUIValidation.test_03_valid_json_schema_accepted) ... ok
+test_04_input_string_not_required (test_gui_validation.TestGUIValidation.test_04_input_string_not_required) ... ok
+test_05_empty_transition_list_allowed (test_gui_validation.TestGUIValidation.test_05_empty_transition_list_allowed) ... ok
+test_06_invalid_states_type_rejected (test_gui_validation.TestGUIValidation.test_06_invalid_states_type_rejected) ... ok
+test_07_invalid_transition_type_rejected (test_gui_validation.TestGUIValidation.test_07_invalid_transition_type_rejected) ... ok
+test_08_missing_transition_key_rejected (test_gui_validation.TestGUIValidation.test_08_missing_transition_key_rejected) ... ok
+test_09_empty_required_input_rejected (test_gui_validation.TestGUIValidation.test_09_empty_required_input_rejected) ... ok
+test_10_empty_transition_cell_rejected (test_gui_validation.TestGUIValidation.test_10_empty_transition_cell_rejected) ... ok
+test_window_creation (test_pyside.TestPySide6.test_window_creation) ... ok
+test_all_expected_outputs_cases (test_simulator.TestSimulator.test_all_expected_outputs_cases) ... ok
+test_empty_input_string (test_simulator.TestSimulator.test_empty_input_string) ... ok
+test_invalid_symbol_is_rejected_before_any_transition (test_simulator.TestSimulator.test_invalid_symbol_is_rejected_before_any_transition) ... ok
+test_missing_transition_returns_partial_result_and_state (test_simulator.TestSimulator.test_missing_transition_returns_partial_result_and_state) ... ok
+test_multi_character_tokens_iterable (test_simulator.TestSimulator.test_multi_character_tokens_iterable) ... ok
+test_sample_machine_hand_examples_section_3_2 (test_simulator.TestSimulator.test_sample_machine_hand_examples_section_3_2) ... ok
+test_complete_machine_is_valid_without_warnings (test_validator.TestValidator.test_complete_machine_is_valid_without_warnings) ... ok
+test_v1_empty_or_duplicate_state_set (test_validator.TestValidator.test_v1_empty_or_duplicate_state_set) ... ok
+test_v2_alphabet_constraints_and_transition_symbols (test_validator.TestValidator.test_v2_alphabet_constraints_and_transition_symbols) ... ok
+test_v3_start_state_must_belong_to_q (test_validator.TestValidator.test_v3_start_state_must_belong_to_q) ... ok
+test_v4_duplicate_state_input_pair (test_validator.TestValidator.test_v4_duplicate_state_input_pair) ... ok
+test_v5_transition_endpoints_must_belong_to_q (test_validator.TestValidator.test_v5_transition_endpoints_must_belong_to_q) ... ok
+test_v6_missing_pairs_are_warnings_under_qu01 (test_validator.TestValidator.test_v6_missing_pairs_are_warnings_under_qu01) ... ok
+
+----------------------------------------------------------------------
+Ran 40 tests in 0.133s
+
+OK
