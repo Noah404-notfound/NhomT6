@@ -16,8 +16,9 @@ def simulate(machine: Machine, input_symbols: Iterable[str]) -> SimulationResult
     chạy. Vì vậy input sai không tạo output hay trace một phần. Nếu thiếu
     transition hợp lệ, kết quả vẫn giữ output và trace của các bước đã chạy.
     """
-    # Materialize once so generators are supported and all input can be
-    # validated before any transition is executed (quy ước QU04 / U8).
+    # Materialize once so generators are supported and all input is
+    # validated before any transition is executed (U8). QU04 is handled
+    # below: a missing transition preserves completed output and trace.
     symbols = tuple(input_symbols)
     allowed_symbols = set(machine.input_alphabet)
     for position, symbol in enumerate(symbols, start=1):
