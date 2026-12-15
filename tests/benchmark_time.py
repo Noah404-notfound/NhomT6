@@ -3,19 +3,14 @@ import random
 import sys
 import time
 from pathlib import Path
-
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))  # chạy được cả dạng python tests/benchmark_time.py
-
 from src.data import Machine, SimulationResult, Step, Transition, load_machine
-
 try:
     from src.simulator import simulate
     BAN_THAM_CHIEU = False
 except ImportError:
     BAN_THAM_CHIEU = True
-
     def simulate(machine, text):
-        """Bản tham chiếu tạm, chỉ để chạy thử script. KHÔNG dùng số đo của nó trong báo cáo."""
         state, out, trace = machine.start_state, [], []
         for i, a in enumerate(text, 1):
             t = machine.find(state, a)
@@ -25,8 +20,6 @@ except ImportError:
             out.append(t.output_symbol)
             state = t.to_state
         return SimulationResult("".join(out), state, trace)
-
-
 def do(machine, text, repeats=5):
     times = []
     for _ in range(repeats):
@@ -35,8 +28,6 @@ def do(machine, text, repeats=5):
         times.append(time.perf_counter() - t0)
         assert result.success, result.error
     return sum(times) / repeats, min(times)
-
-
 def full_machine(k):
     """Máy đầy đủ k trạng thái trên bảng chữ cái {a, b}: m = 2k transition."""
     states = [f"s{i}" for i in range(k)]
@@ -45,8 +36,6 @@ def full_machine(k):
         for a in "ab":
             m.add_transition(Transition(q, a, random.choice(states), random.choice("01")))
     return m
-
-
 if __name__ == "__main__":
     random.seed(1)
     if BAN_THAM_CHIEU:
@@ -58,7 +47,6 @@ if __name__ == "__main__":
         text = "".join(random.choice("01") for _ in range(n))
         avg, best = do(sample, text)
         print(f"{n}, {avg:.5f}, {best:.5f}, {avg / n * 1e6:.3f}")
-
     print("\nB. Theo m (n = 100000, máy đầy đủ k trạng thái x 2 ký hiệu)")
     print("m, trung_binh_s, nho_nhat_s")
     text = "".join(random.choice("ab") for _ in range(10**5))
@@ -66,7 +54,6 @@ if __name__ == "__main__":
         machine = full_machine(k)
         avg, best = do(machine, text)
         print(f"{len(machine.transitions)}, {avg:.5f}, {best:.5f}")
-
     print("\nC. Ảnh hưởng của bộ thu gom rác (n = 10^5 và 10^6, máy mẫu)")
     print("n, gc, micro_giay_tren_ky_hieu")
     for n in (10**5, 10**6):
