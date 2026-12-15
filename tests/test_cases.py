@@ -1,8 +1,3 @@
-"""Chạy từng ca trong tests/test_cases.json như một test của unittest.
-
-Chạy từ thư mục gốc: python -m unittest discover -s tests -v
-Logic so sánh dùng chung với run_tests.py (hàm run_case).
-"""
 import json
 import sys
 import unittest
