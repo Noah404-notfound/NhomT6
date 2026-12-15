@@ -1,8 +1,3 @@
-"""Kiểm chứng tự động yêu cầu phi chức năng NFR03 (xử lý lỗi) và NFR04 (bảo trì).
-
-Chạy từ thư mục gốc: python -m unittest tests.test_nfr -v
-NFR02 (người mới làm theo README) cần người thật nên không kiểm tự động: xem docs/KIEM_CHUNG_NFR.md.
-"""
 import ast
 import copy
 import json
@@ -12,21 +7,16 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
-
 from src.data import MachineFileError, load_machine, machine_from_dict, machine_to_dict
 from src.simulator import simulate
 from src.validator import SUPPORTED_RULES, Validator
-
 ROOT = Path(__file__).resolve().parent.parent
 EXAMPLES = ROOT / "examples"
-CORE_PACKAGES = ("data", "validator", "simulator")  # các module không được phụ thuộc giao diện
+CORE_PACKAGES = ("data", "validator", "simulator") 
 FORBIDDEN_IMPORTS = ("PySide6", "shiboken6", "src.gui")
-
 
 def core_files():
     return sorted(p for pkg in CORE_PACKAGES for p in (ROOT / "src" / pkg).glob("*.py"))
-
-
 class TestNFR04Maintainability(unittest.TestCase):
     def test_core_modules_do_not_import_gui(self):
         for path in core_files():
@@ -39,7 +29,6 @@ class TestNFR04Maintainability(unittest.TestCase):
                     names = [node.module or ""]
                 for name in names:
                     self.assertFalse(name.startswith(FORBIDDEN_IMPORTS), f"{path.name} import {name}")
-
     def test_core_runs_without_pyside6(self):
         """Chặn PySide6 rồi chạy đủ luồng nạp máy, kiểm tra, mô phỏng: chứng minh lõi tách khỏi giao diện."""
         code = (
@@ -53,7 +42,6 @@ class TestNFR04Maintainability(unittest.TestCase):
         )
         result = subprocess.run([sys.executable, "-c", code], cwd=ROOT, capture_output=True, text=True)
         self.assertEqual(result.returncode, 0, result.stderr)
-
     def test_every_core_class_and_function_has_docstring(self):
         missing = []
         for path in core_files():
@@ -69,8 +57,6 @@ class TestNFR04Maintainability(unittest.TestCase):
         for rel in ("src/data/models.py", "src/data/machine_io.py", "src/validator/validator.py",
                     "src/simulator/engine.py", "src/gui/main_window.py"):
             self.assertTrue((ROOT / rel).is_file(), rel)
-
-
 def mutate(rng, data):
     """Tạo một biến thể sai của dữ liệu máy: xóa trường, đổi kiểu, lồng sâu, thêm rác."""
     d = copy.deepcopy(data)
@@ -90,13 +76,10 @@ def mutate(rng, data):
         elif op == "duplicate" and isinstance(d.get("transitions"), list) and d["transitions"]:
             d["transitions"].append(copy.deepcopy(d["transitions"][0]))
     return d
-
-
 class TestNFR03ErrorHandling(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.base = {p: json.loads(p.read_text(encoding="utf-8-sig")) for p in sorted(EXAMPLES.glob("mealy_*.json"))}
-
     def test_malformed_dicts_only_raise_machine_file_error(self):
         """1500 biến thể sai: chỉ được trả về máy hoặc MachineFileError có thông báo; không ngoại lệ khác."""
         rng = random.Random(2026)
@@ -117,7 +100,6 @@ class TestNFR03ErrorHandling(unittest.TestCase):
             simulate(machine, "01")  # không được ném ngoại lệ
         self.assertGreater(rejected, 100)
         self.assertGreater(accepted, 10)
-
     def test_broken_files_raise_machine_file_error(self):
         cases = {
             "rong": b"",
@@ -137,8 +119,7 @@ class TestNFR03ErrorHandling(unittest.TestCase):
             with self.assertRaises(MachineFileError):
                 load_machine(Path(tmp) / "khong_ton_tai.json")
             with self.assertRaises(MachineFileError):
-                load_machine(tmp)  # thư mục thay vì file
-
+                load_machine(tmp)
     def test_simulation_never_raises_on_random_input(self):
         rng = random.Random(7)
         for path, data in self.base.items():
@@ -149,21 +130,18 @@ class TestNFR03ErrorHandling(unittest.TestCase):
                 result = simulate(machine, text)
                 if not result.success:
                     self.assertTrue(result.error.strip(), path.name)
-
     def test_invalid_input_message_names_symbol_and_position(self):
         machine = load_machine(EXAMPLES / "mealy_sample.json")
         result = simulate(machine, "01x1")
         self.assertFalse(result.success)
         self.assertIn("'x'", result.error)
         self.assertIn("3", result.error)  # vị trí 3 (đếm từ 1)
-
     def test_missing_transition_message_names_state_and_step(self):
         machine = load_machine(EXAMPLES / "mealy_thieu.json")
         result = simulate(machine, "11")
         self.assertFalse(result.success)
         self.assertIn("q0", result.error)
         self.assertIn("1", result.error)
-
     def test_validator_messages_name_the_offending_item(self):
         data = machine_to_dict(load_machine(EXAMPLES / "mealy_sample.json"))
         data["states"] = ["q0", "q1", "q0"]
@@ -178,7 +156,5 @@ class TestNFR03ErrorHandling(unittest.TestCase):
         dup_text = " | ".join(i.message for i in Validator.validate(machine_from_dict(dup)).errors)
         self.assertIn("V4", dup_text)
         self.assertIn(f"({dup['transitions'][0]['from']}, {dup['transitions'][0]['input']})", dup_text)
-
-
 if __name__ == "__main__":
     unittest.main()
