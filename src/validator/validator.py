@@ -113,7 +113,7 @@ class Validator:
 
     @staticmethod
     def _check_unique_nonempty(
-        values: list[str], set_name: str, item_name: str,
+        values: list[str], set_name: str, item_name: str, rule_code: str,
         errors: list[ValidationIssue],
     ) -> None:
         if not values:
@@ -124,13 +124,14 @@ class Validator:
             return
         seen: set[str] = set()
         duplicates: list[str] = []
+        duplicate_values: set[str] = set()
         for value in values:
-            if value in seen and value not in duplicates:
+            if value in seen and value not in duplicate_values:
                 duplicates.append(value)
+                duplicate_values.add(value)
             seen.add(value)
         if duplicates:
             rendered = ", ".join(repr(value) for value in duplicates)
-            rule = {'Q': 1, 'Σ': 2, 'Γ': 3}[set_name]
             errors.append(ValidationIssue(
                 f"V{rule}",
                 f"V{rule}: Trùng {item_name} trong {set_name}: {rendered}.",
