@@ -49,9 +49,10 @@ OK
 
 | Nhóm kiểm thử | Số lượng | Passed | Failed |
 |---|---:|---:|---:|
-| Data | 15 | 15 | 0 |
+| Data | 16 | 16 | 0 |
 | Validator | 9 | 9 | 0 |
 | Simulator | 6 | 6 | 0 |
+| Trace contract | 3 | 3 | 0 |
 | GUI Validation | 12 | 12 | 0 |
 | GUI Step | 6 | 6 | 0 |
 | PySide6 GUI | 1 | 1 | 0 |
